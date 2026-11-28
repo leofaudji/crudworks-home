@@ -61,6 +61,8 @@ import {
     tableActionBtnHtml,
     terbilang,
     toast,
+    togglePrivacyMode,
+    initPrivacyMode,
     toggleReportExportMenu,
     toggleTableActionMenu
 } from './core/utils.js';
@@ -189,6 +191,7 @@ const App = {
     applyReducedMotion: (e, n) => nav.applyReducedMotion(e, n),
     applyDarkMode: (m, n) => nav.applyDarkMode(m, n),
     toggleDarkMode: () => nav.toggleDarkMode(),
+    togglePrivacyMode: () => togglePrivacyMode(),
     setFormatPref: (k, v) => nav.setFormatPref(k, v),
     openPreferencesModal: () => nav.openPreferencesModal(),
     closePreferencesModal: () => nav.closePreferencesModal(),
@@ -244,6 +247,7 @@ const App = {
 
     // ===== Initialization =====
     async init() {
+        initPrivacyMode();
         apiClient.setUnauthorizedHandler(() => this.showLogin());
 
         document.querySelectorAll('.copyright-year').forEach((el) => {

@@ -681,12 +681,26 @@ if ($method === 'GET') {
                      (c.portal_password IS NOT NULL) AS portal_access_active,
                      c.portal_last_login_at, c.created_at, c.updated_at,
                      (SELECT COUNT(*) FROM projects WHERE client_id = c.id) as total_projects,
-                     (SELECT COALESCE(SUM(sisa_tagihan), 0) FROM invoices WHERE client_id = c.id AND status IN ('dikirim', 'sebagian', 'jatuh_tempo')) as total_piutang
+                     (SELECT COALESCE(SUM(sisa_tagihan), 0) FROM invoices WHERE client_id = c.id AND status IN ('dikirim', 'sebagian', 'jatuh_tempo')) as total_piutang,
+                     (SELECT COUNT(*) FROM invoices WHERE client_id = c.id AND (status = 'jatuh_tempo' OR (status IN ('dikirim', 'sebagian') AND tanggal_jatuh_tempo < CURDATE()))) as overdue_invoices_count,
+                     (SELECT COUNT(*) FROM client_tickets WHERE client_id = c.id AND status IN ('terbuka', 'diproses', 'menunggu_klien')) as open_tickets_count,
+                     (SELECT COUNT(*) FROM maintenance_sla WHERE client_id = c.id AND status IN ('kadaluwarsa', 'segera_kadaluwarsa')) as alert_sla_count
               FROM clients c 
               $whereSql 
               ORDER BY c.id DESC";
 
-    paginatedResponse($query, $countQuery, $bindings, $page, $perPage);
+    $offset = ($page - 1) * $perPage;
+    $total = (int)$db->count($countQuery, $bindings);
+    $rows = $db->fetchAll($query . " LIMIT {$perPage} OFFSET {$offset}", $bindings);
+    foreach ($rows as &$row) {
+        $ov = (int)($row['overdue_invoices_count'] ?? 0);
+        $tk = (int)($row['open_tickets_count'] ?? 0);
+        $sl = (int)($row['alert_sla_count'] ?? 0);
+        $score = max(0, 100 - min(50, $ov * 25) - min(30, $tk * 15) - min(20, $sl * 10));
+        $row['health_score'] = $score;
+        $row['health_label'] = $score >= 80 ? 'Sehat' : ($score >= 50 ? 'Perhatian' : 'Berisiko');
+    }
+    paginatedResponse($rows, $total, $page, $perPage);
 }
 
 if ($method === 'POST') {

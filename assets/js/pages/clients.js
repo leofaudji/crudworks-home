@@ -459,7 +459,20 @@ async function loadClients() {
                     ${App.formatIDR(c.total_piutang)}
                 </td>
                 <td class="py-3.5 px-6 align-middle whitespace-nowrap">
-                    ${App.renderStatusBadge(c.status, 'client')}
+                    <div class="inline-flex items-center gap-1.5">
+                        ${App.renderStatusBadge(c.status, 'client')}
+                        ${(() => {
+                            const hs = Number(c.health_score ?? 100);
+                            const hl = c.health_label || (hs >= 80 ? 'Sehat' : (hs >= 50 ? 'Perhatian' : 'Berisiko'));
+                            const hCls = hs >= 80
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/60'
+                                : (hs >= 50
+                                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/60'
+                                    : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/60');
+                            const tip = `Skor Kesehatan: ${hs}/100 (${Number(c.overdue_invoices_count || 0)} faktur telat, ${Number(c.open_tickets_count || 0)} tiket terbuka, ${Number(c.alert_sla_count || 0)} SLA perhatian)`;
+                            return `<span title="${App.escapeHtml(tip)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono border ${hCls}">${hs} · ${App.escapeHtml(hl)}</span>`;
+                        })()}
+                    </div>
                 </td>
                 <td class="py-3.5 px-6 align-middle text-right whitespace-nowrap">
                     <button type="button" data-table-action-trigger data-client-menu="${c.id}" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition" title="Menu Aksi">

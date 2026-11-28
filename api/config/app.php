@@ -10,6 +10,17 @@ define('APP_URL', getenv('APP_URL') ?: 'http://crudworks-home.test');
 // Session
 define('SESSION_NAME', getenv('SESSION_NAME') ?: 'CRUDWORKS_SESSID');
 define('SESSION_LIFETIME', (int)(getenv('SESSION_LIFETIME') ?: 86400)); // 24 hours
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    @ini_set('session.cookie_httponly', '1');
+    @ini_set('session.use_strict_mode', '1');
+    @ini_set('session.cookie_samesite', 'Lax');
+    $isHttpsEnv = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((string)($_SERVER['SERVER_PORT'] ?? '') === '443')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    if ($isHttpsEnv) {
+        @ini_set('session.cookie_secure', '1');
+    }
+}
 
 // Pagination default
 define('PER_PAGE', 15);
@@ -103,5 +114,37 @@ function emitSecurityHeaders(): void
     if ($isHttps) {
         header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     }
+}
+
+/**
+ * Validasi URL eksternal untuk mencegah serangan SSRF ke IP privat/lokal/metadata cloud.
+ */
+function isSafeExternalUrl(string $url): bool
+{
+    $parts = @parse_url(trim($url));
+    if (!$parts || empty($parts['scheme']) || empty($parts['host'])) {
+        return false;
+    }
+    $scheme = strtolower((string)$parts['scheme']);
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return false;
+    }
+    $host = strtolower((string)$parts['host']);
+    if ($host === 'localhost' || str_ends_with($host, '.local') || str_ends_with($host, '.internal')) {
+        return false;
+    }
+    if (filter_var($host, FILTER_VALIDATE_IP)) {
+        return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+    }
+    $ips = @gethostbynamel($host);
+    if (!is_array($ips) || empty($ips)) {
+        return false;
+    }
+    foreach ($ips as $ip) {
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            return false;
+        }
+    }
+    return true;
 }
 define('APP_GIT_URL', getenv('APP_GIT_URL') ?: 'http://app-git.test');

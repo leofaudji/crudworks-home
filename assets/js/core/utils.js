@@ -368,7 +368,10 @@ export function terbilang(angka) {
  */
 export function exportCsv(filename, headers, rows) {
     const csvEscape = (v) => {
-        const s = String(v === null || v === undefined ? '' : v);
+        let s = String(v === null || v === undefined ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) {
+            s = "'" + s;
+        }
         return `"${s.replace(/"/g, '""')}"`;
     };
     const lines = [headers.map(csvEscape).join(',')];
@@ -384,6 +387,66 @@ export function exportCsv(filename, headers, rows) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+}
+
+// ============================================
+// MODE PRIVASI / MASKING NOMINAL (SCREEN-SHARE)
+// ============================================
+let _privacyObserver = null;
+
+function applyPrivacyBlurToDom() {
+    const enabled = document.body.classList.contains('privacy-mode');
+    const root = document.getElementById('app-content');
+    if (!root) return;
+    if (!enabled) {
+        root.querySelectorAll('[data-privacy-blur="1"]').forEach((el) => el.removeAttribute('data-privacy-blur'));
+        return;
+    }
+    const candidates = root.querySelectorAll('td, span, div, b, strong, p');
+    candidates.forEach((el) => {
+        if (el.children.length > 0) return;
+        const txt = (el.textContent || '').trim();
+        if (/^-?\s*Rp\s?[\d.,]+/i.test(txt)) {
+            el.setAttribute('data-privacy-blur', '1');
+        }
+    });
+}
+
+export function applyPrivacyMode(enabled) {
+    const active = Boolean(enabled);
+    document.body.classList.toggle('privacy-mode', active);
+    const icon = document.getElementById('topbar-privacy-icon');
+    const btn = document.getElementById('topbar-privacy-btn');
+    if (icon) {
+        icon.className = active ? 'ri-eye-off-line text-base text-indigo-600 dark:text-indigo-400' : 'ri-eye-line text-base';
+    }
+    if (btn) {
+        btn.title = active ? 'Nonaktifkan Mode Privasi Nominal' : 'Mode Privasi / Samarkan Nominal (Screen-Share)';
+    }
+    applyPrivacyBlurToDom();
+    if (active && !_privacyObserver) {
+        const root = document.getElementById('app-content');
+        if (root) {
+            _privacyObserver = new MutationObserver(() => applyPrivacyBlurToDom());
+            _privacyObserver.observe(root, { childList: true, subtree: true });
+        }
+    } else if (!active && _privacyObserver) {
+        _privacyObserver.disconnect();
+        _privacyObserver = null;
+    }
+}
+
+export function initPrivacyMode() {
+    let saved = false;
+    try { saved = localStorage.getItem('cw_privacy_mode') === '1'; } catch (_) {}
+    applyPrivacyMode(saved);
+}
+
+export function togglePrivacyMode() {
+    const next = !document.body.classList.contains('privacy-mode');
+    try { localStorage.setItem('cw_privacy_mode', next ? '1' : '0'); } catch (_) {}
+    applyPrivacyMode(next);
+    toast(next ? 'Mode Privasi aktif: nominal keuangan disamarkan' : 'Mode Privasi dinonaktifkan', 'info');
 }
 
 

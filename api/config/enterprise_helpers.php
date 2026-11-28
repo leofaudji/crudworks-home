@@ -68,6 +68,15 @@ function dispatchWebhook(string $eventName, array $payload): void
             $code = 0;
             $respBody = '';
 
+            if (function_exists('isSafeExternalUrl') && !isSafeExternalUrl((string)$hook['target_url'])) {
+                $db->execute(
+                    "INSERT INTO webhook_logs (webhook_id, event_name, payload_json, response_code, response_body, status)
+                     VALUES (?, ?, ?, 0, 'Diblokir oleh proteksi SSRF (IP privat/lokal)', 'failed')",
+                    [$hook['id'], $eventName, $body]
+                );
+                continue;
+            }
+
             if (function_exists('curl_init')) {
                 $ch = curl_init($hook['target_url']);
                 curl_setopt_array($ch, [

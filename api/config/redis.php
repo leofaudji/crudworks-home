@@ -177,7 +177,7 @@ class RedisManager
             }
             $raw = $this->respCmd(['GET', REDIS_PREFIX . $key]);
             if ($raw === null) return false;
-            return @unserialize($raw);
+            return @unserialize($raw, ['allowed_classes' => false]);
         } catch (\Throwable $e) {
             return false;
         }

@@ -64,6 +64,10 @@ function checkUptimeAndSsl(string $rawUrl, int $timeout = 6): array
         $result['error_message'] = 'Alamat URL / Host tidak valid';
         return $result;
     }
+    if (function_exists('isSafeExternalUrl') && !isSafeExternalUrl($url)) {
+        $result['error_message'] = 'Target URL diblokir oleh proteksi SSRF (IP privat/lokal tidak diizinkan)';
+        return $result;
+    }
 
     // 1. Curl HTTP check
     $ch = curl_init();

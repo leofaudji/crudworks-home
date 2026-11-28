@@ -3928,3 +3928,16 @@ html.reduce-motion *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
 }
+
+/* ===== Mode Privasi / Masking Nominal (Screen-Share) ===== */
+body.privacy-mode .currency-figure,
+body.privacy-mode .kpi-number,
+body.privacy-mode [data-privacy-blur="1"] {
+    filter: blur(7px) !important;
+    user-select: none !important;
+    transition: filter 0.15s ease;
+}
+
+body.privacy-mode [data-privacy-blur="1"]:hover {
+    filter: blur(3px) !important;
+}

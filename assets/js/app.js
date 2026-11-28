@@ -9,7 +9,10 @@ import { enhanceDateInputs, initDatePickerObserver } from './core/datepicker.js'
 import { enhanceSelects, initSelectObserver } from './core/select.js';
 import { Router } from './core/router.js';
 import { profileModalMethods } from './core/profile-modal.js';
-import {
+const APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION && !window.APP_VERSION.includes('{{')) ? window.APP_VERSION : '1.1.0';
+const APP_CACHE_BUST = (typeof window !== 'undefined' && window.APP_CACHE_BUST && !window.APP_CACHE_BUST.includes('{{')) ? window.APP_CACHE_BUST : APP_VERSION;
+const { NavigationManager } = await import(`./core/navigation.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+const {
     btnLoading,
     closeAllAutocompletes,
     closeDrawer,
@@ -65,11 +68,7 @@ import {
     initPrivacyMode,
     toggleReportExportMenu,
     toggleTableActionMenu
-} from './core/utils.js';
-
-const APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION && !window.APP_VERSION.includes('{{')) ? window.APP_VERSION : '1.1.0';
-const APP_CACHE_BUST = (typeof window !== 'undefined' && window.APP_CACHE_BUST && !window.APP_CACHE_BUST.includes('{{')) ? window.APP_CACHE_BUST : APP_VERSION;
-const { NavigationManager } = await import(`./core/navigation.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+} = await import(`./core/utils.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 
 const router = new Router({ version: APP_CACHE_BUST });
 const nav = new NavigationManager({

@@ -78,7 +78,8 @@ if ($id && is_numeric($id)) {
             ], "Faktur tagihan $nomorInvoice berhasil di-generate");
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal membuat tagihan berulang: ' . $e->getMessage(), 500);
+            error_log('[RecurringController.php] ' . $e->getMessage());
+            errorResponse('Gagal membuat tagihan berulang. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 

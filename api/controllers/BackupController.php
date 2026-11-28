@@ -294,7 +294,8 @@ if ($method === 'POST') {
             ], 'Basis data berhasil dipulihkan secara menyeluruh');
         } catch (\Throwable $e) {
             $pdo->exec("SET FOREIGN_KEY_CHECKS = 1;");
-            errorResponse('Gagal memulihkan database: ' . $e->getMessage(), 500);
+            error_log('[BackupController.php] ' . $e->getMessage());
+            errorResponse('Gagal memulihkan database. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 

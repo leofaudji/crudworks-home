@@ -1,6 +1,7 @@
 // assets/js/pages/tickets.js — Manajemen Tiket & Log Aktivitas Support Klien (Helpdesk Ringan)
 import { App } from '../app.js';
 import { renderEmailBody, renderEmailAttachments, initEmailComposer } from '../core/email-editor.js';
+import { initSplitViewController, renderTicketSplitDetail } from '../core/split-view.js';
 
 let state = { page: 1, perPage: 15, search: '', status: '', kategori: '', cakupan: '' };
 
@@ -128,29 +129,35 @@ export async function init(container) {
                     <option value="garansi">Garansi Proyek</option>
                     <option value="berbayar">Berbayar (Billable)</option>
                 </select>
+                <button type="button" id="tkt-split-toggle" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 inline-flex items-center gap-1.5 transition shrink-0" title="Mode Split-View Kiri-Kanan">
+                    <i class="ri-layout-column-line"></i><span>Split-View</span>
+                </button>
             </div>
 
-            <!-- Table -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="data-table w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono whitespace-nowrap">
-                                <th class="py-3.5 pl-6 pr-4">Tiket &amp; Sumber</th>
-                                <th class="py-3.5 px-4 min-w-[180px]">Pelanggan &amp; Proyek</th>
-                                <th class="py-3.5 px-4 min-w-[230px]">Subjek &amp; Cakupan</th>
-                                <th class="py-3.5 px-4 text-center">Prioritas &amp; SLA</th>
-                                <th class="py-3.5 px-4 text-center">Log &amp; Durasi</th>
-                                <th class="py-3.5 px-4 text-center">Status</th>
-                                <th class="py-3.5 pl-4 pr-6 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tickets-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr><td colspan="7" class="py-12 text-center text-slate-400"><i class="ri-loader-4-line text-2xl animate-spin"></i></td></tr>
-                        </tbody>
-                    </table>
+            <!-- Table / Split-View Layout -->
+            <div id="tkt-split-layout" class="grid grid-cols-1 gap-5 items-start">
+                <div id="tkt-list-wrap" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="data-table w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono whitespace-nowrap">
+                                    <th class="py-3.5 pl-6 pr-4">Tiket &amp; Sumber</th>
+                                    <th class="py-3.5 px-4 min-w-[180px]">Pelanggan &amp; Proyek</th>
+                                    <th class="py-3.5 px-4 min-w-[230px]">Subjek &amp; Cakupan</th>
+                                    <th class="py-3.5 px-4 text-center">Prioritas &amp; SLA</th>
+                                    <th class="py-3.5 px-4 text-center">Log &amp; Durasi</th>
+                                    <th class="py-3.5 px-4 text-center">Status</th>
+                                    <th class="py-3.5 pl-4 pr-6 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tickets-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <tr><td colspan="7" class="py-12 text-center text-slate-400"><i class="ri-loader-4-line text-2xl animate-spin"></i></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tickets-pagination" class="px-7 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500"></div>
                 </div>
-                <div id="tickets-pagination" class="px-7 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500"></div>
+                <div id="tkt-split-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm lg:sticky lg:top-4 max-h-[calc(100vh-140px)] overflow-y-auto"></div>
             </div>
         </div>
     `;
@@ -170,6 +177,27 @@ export async function init(container) {
         state.cakupan = e.target.value; state.page = 1; loadTickets();
     });
     document.getElementById('btn-new-ticket')?.addEventListener('click', () => window.openNewTicketModal());
+
+    const splitCtrl = initSplitViewController({
+        toggleBtnId: 'tkt-split-toggle',
+        layoutId: 'tkt-split-layout',
+        listWrapId: 'tkt-list-wrap',
+        detailPanelId: 'tkt-split-panel',
+        storageKey: 'crudworks_split_tickets',
+        emptyTitle: 'Pilih Tiket di Sebelah Kiri',
+        emptySubtitle: 'Klik salah satu baris tiket untuk melihat percakapan dan membalas langsung di panel kanan.'
+    });
+
+    document.getElementById('tickets-tbody')?.addEventListener('click', (e) => {
+        if (!splitCtrl.isEnabled() || e.target.closest('button, a, select, input')) return;
+        const tr = e.target.closest('tr');
+        const btn = tr?.querySelector('[onclick*="openAdminTicketModal("]');
+        const m = btn?.getAttribute('onclick')?.match(/openAdminTicketModal\((\d+)/);
+        if (!m) return;
+        document.querySelectorAll('#tickets-tbody tr').forEach((r) => r.classList.remove('bg-primary-50/60', 'dark:bg-primary-950/30'));
+        tr.classList.add('bg-primary-50/60', 'dark:bg-primary-950/30');
+        renderTicketSplitDetail('tkt-split-panel', m[1], loadTickets);
+    });
 
     await loadTickets();
 }

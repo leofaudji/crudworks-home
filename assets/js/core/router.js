@@ -8,6 +8,7 @@ import { escapeHtml, skeletonCardsHtml, skeletonTableHtml } from './utils.js';
 
 export const ROUTE_META = {
     'dashboard':  { file: 'dashboard',  title: 'Dashboard',             subtitle: 'Ikhtisar tagihan, pendapatan, dan proyek' },
+    'calendar':   { file: 'calendar',   title: 'Kalender Operasional',  subtitle: 'Jadwal jatuh tempo faktur, termin proyek, tagihan berulang, dan SLA' },
     'app-flow':   { file: 'app-flow',   title: 'Alur Aplikasi 3D',      subtitle: 'Visualisasi interaktif arsitektur & alur bisnis end-to-end CRUDWorks ERP' },
     'clients':    { file: 'clients',    title: 'Pelanggan & Prospek',   subtitle: 'Pipeline prospek CRM, data kontak & riwayat penagihan' },
     'projects':   { file: 'projects',   title: 'Manajemen Proyek',      subtitle: 'Integrasi aplikasi app-git & penugasan pelanggan' },
@@ -44,6 +45,8 @@ export const ROUTE_META = {
     'roles':      { file: 'roles',      title: 'Hak Akses (RBAC)',      subtitle: 'Konfigurasi peran dan hak akses sistem' },
     'settings':   { file: 'settings',   title: 'Pengaturan Sistem',     subtitle: 'Identitas bisnis, bank, dan preferensi ERP' },
     'audit':      { file: 'audit',      title: 'Jejak Audit',           subtitle: 'Log aktivitas dan rekam jejak transaksi' },
+    'security-logs': { file: 'security-logs', title: 'Log Keamanan & Error', subtitle: 'Pemantauan error aplikasi, brute force, dan pelanggaran keamanan' },
+    'ops-monitor':   { file: 'ops-monitor',   title: 'Monitor Operasional',  subtitle: 'Kesehatan server, sesi aktif, watchdog SSL, outbox gagal & integritas keuangan' },
     'email-logs': { file: 'email-logs', title: 'Riwayat Pengiriman Email', subtitle: 'Log pengiriman email faktur, penawaran, dan uji coba SMTP' },
     'backup':     { file: 'backup',     title: 'Cadangan & Pemulihan',  subtitle: 'Arsip pencadangan database MySQL, unduh berkas SQL & pemulihan data' },
     'changelog':  { file: 'changelog',  title: 'Catatan Rilis',         subtitle: 'Riwayat versi dan pembaruan sistem' }

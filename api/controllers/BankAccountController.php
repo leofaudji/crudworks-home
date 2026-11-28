@@ -207,7 +207,8 @@ if ($method === 'POST') {
             successResponse(['id' => (int)$id], 'Rekening utama berhasil diperbarui');
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal memperbarui rekening utama: ' . $e->getMessage(), 500);
+            error_log('[BankAccountController.php] ' . $e->getMessage());
+            errorResponse('Gagal memperbarui rekening utama. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 
@@ -266,7 +267,8 @@ if ($method === 'POST') {
         successResponse(['id' => $newId], 'Rekening bank resmi berhasil ditambahkan', 201);
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal menambahkan rekening bank: ' . $e->getMessage(), 500);
+        error_log('[BankAccountController.php] ' . $e->getMessage());
+        errorResponse('Gagal menambahkan rekening bank. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 
@@ -316,7 +318,8 @@ if ($method === 'PUT') {
         successResponse(['id' => (int)$id], 'Rekening bank berhasil diperbarui');
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal memperbarui rekening bank: ' . $e->getMessage(), 500);
+        error_log('[BankAccountController.php] ' . $e->getMessage());
+        errorResponse('Gagal memperbarui rekening bank. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

@@ -16,6 +16,25 @@ if ($method === 'POST' && $sub === 'login') {
         errorResponse('Kode klien/email dan kata sandi wajib diisi', 422);
     }
 
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    try {
+        $ipFails = (int)$db->count(
+            "SELECT COUNT(*) FROM login_attempts WHERE username = '__portal__' AND ip_address = ? AND attempted_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)",
+            [$ip]
+        );
+        if ($ipFails >= 15) {
+            logSecurityOrErrorEvent('brute_force', 'critical', 'portal-auth/login', 'Rate limit IP Portal Klien terpicu', "IP: {$ip}, Attempts: {$ipFails}");
+            errorResponse('Terlalu banyak percobaan login gagal dari IP Anda. Coba lagi dalam 15 menit.', 429);
+        }
+    } catch (\Throwable $e) {
+        // Abaikan jika tabel login_attempts belum dimigrasi
+    }
+    $recordPortalIpFail = static function () use ($db, $ip): void {
+        try {
+            $db->execute("INSERT INTO login_attempts (username, ip_address) VALUES ('__portal__', ?)", [$ip]);
+        } catch (\Throwable $e) {}
+    };
+
     $generic = 'Kode klien/email atau kata sandi tidak sesuai';
     $candidates = $db->fetchAll(
         "SELECT id, kode_klien, nama_perusahaan, penanggung_jawab, email, telepon, portal_password,
@@ -28,6 +47,7 @@ if ($method === 'POST' && $sub === 'login') {
 
     if (empty($candidates)) {
         password_verify($password, password_hash('dummy-timing', PASSWORD_DEFAULT));
+        $recordPortalIpFail();
         errorResponse($generic, 401);
     }
 
@@ -46,6 +66,7 @@ if ($method === 'POST' && $sub === 'login') {
 
     if (!$matched) {
         if ($lockedCount === count($candidates)) {
+            logSecurityOrErrorEvent('brute_force', 'warning', 'portal-auth/login', 'Akun Portal Klien terkunci akibat gagal login berulang', "Identifier: {$identifier}, IP: {$ip}");
             errorResponse("Terlalu banyak percobaan gagal. Coba lagi dalam {$lockMinutes} menit.", 429);
         }
         foreach ($candidates as $cand) {
@@ -60,8 +81,13 @@ if ($method === 'POST' && $sub === 'login') {
                 $db->execute("UPDATE clients SET portal_failed_attempts = ? WHERE id = ?", [$attempts, (int)$cand['id']]);
             }
         }
+        $recordPortalIpFail();
         errorResponse($generic, 401);
     }
+
+    try {
+        $db->execute("DELETE FROM login_attempts WHERE username = '__portal__' AND ip_address = ?", [$ip]);
+    } catch (\Throwable $e) {}
 
     if (password_needs_rehash($matched['portal_password'], PASSWORD_DEFAULT)) {
         $db->execute("UPDATE clients SET portal_password = ? WHERE id = ?", [password_hash($password, PASSWORD_DEFAULT), (int)$matched['id']]);

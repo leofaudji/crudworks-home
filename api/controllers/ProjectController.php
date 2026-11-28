@@ -276,7 +276,8 @@ if ($id && is_numeric($id)) {
             ], "Faktur termin {$nomorInvoice} berhasil diterbitkan!");
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal menerbitkan faktur termin: ' . $e->getMessage(), 500);
+            error_log('[ProjectController.php] ' . $e->getMessage());
+            errorResponse('Gagal menerbitkan faktur termin. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 

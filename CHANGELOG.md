@@ -4,6 +4,52 @@ Daftar pembaruan fitur, peningkatan kenyamanan, dan perbaikan sistem **CRUDWorks
 
 ---
 
+## [1.8.20] - 2026-11-28
+
+### Ditambahkan (Added)
+
+- **Monitor Operasional & Keandalan Terpadu**: Menu baru di bawah **Sistem & Pengaturan** yang menyatukan 5 panel pemantauan penting dalam satu layar:
+  - **Kesehatan Sistem**: Memantau status database, kapasitas penyimpanan, dan jadwal tagihan berulang yang jatuh tempo.
+  - **Sesi Aktif & Perangkat**: Melihat daftar akun staf yang sedang masuk beserta perangkatnya, lengkap dengan tombol cabut akses jarak jauh.
+  - **Watchdog Uptime & SSL Klien**: Memantau apakah situs atau aplikasi klien aktif serta memberi peringatan sebelum sertifikat SSL berakhir.
+  - **Pantauan Pengiriman Gagal**: Merangkum email, webhook, atau proses deploy yang gagal beserta tombol kirim ulang.
+  - **Penjaga Integritas Keuangan**: Memindai kesesuaian faktur lunas, pembayaran masuk, dan pencatatan jurnal secara otomatis.
+- **Kalender Operasional Layar Penuh**: Tampilan kalender terpadu untuk melihat jadwal jatuh tempo faktur, termin proyek, tagihan berulang, dan perpanjangan domain/SLA tanpa perlu menggulir halaman.
+- **Tampilan Split-View di Tiket & Surat Penawaran (SPH)**: Mode layar belah (daftar di kiri, pratinjau detail & tombol aksi di kanan) untuk mempercepat peninjauan dan tindak lanjut harian.
+
+### Disempurnakan (Improved)
+
+- **Notifikasi Proaktif di Header**: Lonceng notifikasi kini otomatis menampilkan peringatan penting ketika ada error sistem, domain/SSL klien bermasalah, pengiriman gagal, atau selisih transaksi keuangan.
+- **Penyempurnaan Dark Mode & Ringkasan Log Keamanan**: Memperbaiki kontras badge pada **Jejak Audit**, tombol dan rincian item di **Split-View**, serta memastikan angka kartu ringkasan pada **Log Keamanan & Error Aplikasi** tampil akurat.
+
+---
+
+## [1.8.19] - 2026-11-28
+
+### Ditambahkan (Added)
+
+- **Menu Log Keamanan & Error Aplikasi**: Menu baru di bawah **Sistem & Pengaturan** untuk memantau catatan error sistem, percobaan masuk mencurigakan (*brute force*), dan penolakan akses keamanan secara terpusat, lengkap dengan filter, pencarian, detail teknis, serta tombol tandai selesai.
+
+### Disempurnakan (Improved)
+
+- **Penguatan Keamanan Berlapis (Portal, Aset & API)**: Menambahkan pembatasan percobaan gagal login per alamat IP pada Portal Klien, perlindungan folder unggahan agar tidak dapat menjalankan skrip, penerapan header keamanan *Content-Security-Policy* (CSP), serta penyaringan pesan error agar detail teknis internal tidak tampil ke pengguna.
+
+---
+
+## [1.8.18] - 2026-11-28
+
+### Ditambahkan (Added)
+
+- **Pustaka Template SPH, SPK & Klausul Dinamis**: Menu baru di **Pengaturan → Template SPH & SPK** untuk menyimpan template naskah penawaran dan kontrak dengan editor bertab, toolbar pemformatan teks, variabel dinamis (`{{nama_perusahaan}}`, `{{nilai_kontrak}}`, `{{tanggal_mulai}}`, dll.), serta pratinjau langsung. Template yang ditandai *Default* otomatis terisi saat membuat SPH atau SPK baru.
+- **Badge Jumlah Antrean pada Menu Navigasi**: Menu **Tagihan & Faktur** dan **Tiket & Support** kini menampilkan angka penanda jumlah bukti transfer atau tiket yang menunggu tindakan langsung di sidebar dan Start Menu.
+
+### Disempurnakan (Improved)
+
+- **Cetak PDF Lebih Andal, Offline-Ready & Mendukung Format Teks**: Komponen pembuat PDF kini di-host secara lokal sehingga lebih cepat dan tetap berfungsi saat offline, mendukung format teks tebal/miring serta bullet rapi di SPH, SPK, dan BAST, serta menampilkan nama perusahaan otomatis di samping logo kustom berbentuk ikon.
+- **Optimasi & Kestabilan Sistem**: Memecah modul inti aplikasi agar pemuatan halaman lebih ringan dan memperbaiki kompatibilitas query Dashboard di server produksi.
+
+---
+
 ## [1.8.17] - 2026-11-27
 
 ### Ditambahkan (Added)

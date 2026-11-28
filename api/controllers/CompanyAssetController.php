@@ -251,7 +251,8 @@ if ($method === 'POST') {
             ], "Pengeluaran {$nomorPengeluaran} berhasil dicatat ke pembukuan beban operasional");
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal mencatat pengeluaran: ' . $e->getMessage(), 500);
+            error_log('[CompanyAssetController.php] ' . $e->getMessage());
+            errorResponse('Gagal mencatat pengeluaran. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 
@@ -311,7 +312,8 @@ if ($method === 'POST') {
 
         successResponse(['id' => $newId], 'Aset / Langganan cloud berhasil dicatat', 201);
     } catch (\Throwable $e) {
-        errorResponse('Gagal menambahkan aset: ' . $e->getMessage(), 500);
+        error_log('[CompanyAssetController.php] ' . $e->getMessage());
+        errorResponse('Gagal menambahkan aset. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 
@@ -368,7 +370,8 @@ if ($method === 'PUT') {
 
         successResponse(['id' => (int)$id], 'Data aset berhasil diperbarui');
     } catch (\Throwable $e) {
-        errorResponse('Gagal memperbarui aset: ' . $e->getMessage(), 500);
+        error_log('[CompanyAssetController.php] ' . $e->getMessage());
+        errorResponse('Gagal memperbarui aset. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 
@@ -385,7 +388,8 @@ if ($method === 'DELETE') {
         logActivity('DELETE', 'company_assets', (int)$id, ['nama_aset' => $exist['nama_aset']]);
         successResponse(['id' => (int)$id], 'Aset berhasil dihapus');
     } catch (\Throwable $e) {
-        errorResponse('Gagal menghapus aset: ' . $e->getMessage(), 500);
+        error_log('[CompanyAssetController.php] ' . $e->getMessage());
+        errorResponse('Gagal menghapus aset. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

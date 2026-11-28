@@ -111,7 +111,8 @@ if ($id && is_numeric($id)) {
             successResponse(null, 'Pembayaran berhasil dibatalkan dan saldo invoice dikembalikan');
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal membatalkan pembayaran: ' . $e->getMessage(), 500);
+            error_log('[PaymentController.php] ' . $e->getMessage());
+            errorResponse('Gagal membatalkan pembayaran. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 
@@ -178,7 +179,8 @@ if ($method === 'POST' && $action === 'verify-transfer' && $id) {
         ], "Bukti transfer berhasil diverifikasi dan pembayaran resmi {$nomorPembayaran} diterbitkan!");
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal memverifikasi bukti transfer: ' . $e->getMessage(), 500);
+        error_log('[PaymentController.php] ' . $e->getMessage());
+        errorResponse('Gagal memverifikasi bukti transfer. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 
@@ -340,7 +342,8 @@ if ($method === 'POST') {
         ], 'Pembayaran berhasil dicatat. Status invoice kini: ' . strtoupper($newStatus));
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal mencatat pembayaran: ' . $e->getMessage(), 500);
+        error_log('[PaymentController.php] ' . $e->getMessage());
+        errorResponse('Gagal mencatat pembayaran. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

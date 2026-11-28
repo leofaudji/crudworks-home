@@ -197,7 +197,7 @@ async function loadAuditLogs() {
                 </td>
                 <td class="py-3.5 px-6 align-middle whitespace-nowrap">
                     <div class="flex items-center gap-2">
-                        ${actionBadges[l.aksi] || `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 whitespace-nowrap">${App.escapeHtml(l.aksi)}</span>`}
+                        ${actionBadges[l.aksi] || `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 border border-slate-300/60 dark:border-slate-700 whitespace-nowrap">${App.escapeHtml(l.aksi)}</span>`}
                         <span class="font-bold text-slate-700 dark:text-slate-300">${App.escapeHtml(l.tabel)}</span>
                     </div>
                 </td>

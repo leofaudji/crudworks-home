@@ -200,7 +200,8 @@ if ($id && is_numeric($id)) {
                 successResponse(['saldo_deposit' => $newSaldo], 'Saldo deposit berhasil diperbarui');
             } catch (\Throwable $e) {
                 $pdo->rollBack();
-                errorResponse('Gagal memproses deposit: ' . $e->getMessage(), 500);
+                error_log('[ClientController.php] ' . $e->getMessage());
+                errorResponse('Gagal memproses deposit. Silakan coba lagi atau hubungi administrator.', 500);
             }
         }
     }
@@ -553,7 +554,8 @@ if ($id && is_numeric($id)) {
                 successResponse(null, "Pelanggan \"{$client['nama_perusahaan']}\" dan data terkait berhasil dihapus");
             } catch (\Throwable $e) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
-                errorResponse('Gagal menghapus data pelanggan: ' . $e->getMessage(), 500);
+                error_log('[ClientController.php] ' . $e->getMessage());
+                errorResponse('Gagal menghapus data pelanggan. Silakan coba lagi atau hubungi administrator.', 500);
             }
         }
 

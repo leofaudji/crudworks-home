@@ -26,6 +26,7 @@ switch ($method) {
                     [$ip]
                 );
                 if ($failUserIp >= 5 || $failIp >= 15) {
+                    logSecurityOrErrorEvent('brute_force', 'critical', 'auth/login', 'Rate limit login Admin terpicu', "Username: {$username}, IP: {$ip}, UserIPFails: {$failUserIp}, IPFails: {$failIp}");
                     errorResponse('Terlalu banyak percobaan login gagal. Silakan coba lagi dalam 15 menit.', 429);
                 }
             } catch (\Throwable $e) {

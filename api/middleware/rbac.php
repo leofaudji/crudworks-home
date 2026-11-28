@@ -25,6 +25,9 @@ function checkPermission($permissionCode)
         );
 
         if ($count == 0) {
+            if (function_exists('logSecurityOrErrorEvent')) {
+                logSecurityOrErrorEvent('security_violation', 'warning', (string)($_GET['route'] ?? ''), 'Penolakan akses RBAC', 'Required: ' . implode(', ', $permissionCode));
+            }
             http_response_code(403);
             echo json_encode([
                 'success' => false,
@@ -45,6 +48,9 @@ function checkPermission($permissionCode)
     );
 
     if ($count == 0) {
+        if (function_exists('logSecurityOrErrorEvent')) {
+            logSecurityOrErrorEvent('security_violation', 'warning', (string)($_GET['route'] ?? ''), 'Penolakan akses RBAC', 'Required: ' . $permissionCode);
+        }
         http_response_code(403);
         echo json_encode([
             'success' => false,
@@ -80,13 +86,14 @@ function getUserPermissions($roleId)
 function getUserMenus($roleId)
 {
     $roleId = (int)$roleId;
-    $redis = RedisManager::getInstance();
-    $cacheKey = "rbac_menus_{$roleId}";
-    $cached = $redis->get($cacheKey);
-    if ($cached && is_array($cached)) return $cached;
-
     $jsonPath = __DIR__ . '/../config/menus.json';
     if (!file_exists($jsonPath)) return [];
+
+    $mtime = (int)@filemtime($jsonPath);
+    $redis = RedisManager::getInstance();
+    $cacheKey = "rbac_menus_{$roleId}_{$mtime}";
+    $cached = $redis->get($cacheKey);
+    if ($cached && is_array($cached)) return $cached;
 
     $allMenus = json_decode(file_get_contents($jsonPath), true);
     if (!is_array($allMenus)) return [];

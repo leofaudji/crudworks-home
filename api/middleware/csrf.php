@@ -36,6 +36,9 @@ function verifyCsrfToken()
     // Portal Klien mandiri memakai token CSRF sendiri agar tidak bentrok dengan sesi admin
     if (str_starts_with($route, 'portal-auth')) {
         if (empty($token) || empty($_SESSION['portal_csrf_token']) || !hash_equals($_SESSION['portal_csrf_token'], $token)) {
+            if (function_exists('logSecurityOrErrorEvent')) {
+                logSecurityOrErrorEvent('security_violation', 'warning', $route ?: 'portal-auth', 'Verifikasi CSRF token Portal Klien gagal');
+            }
             http_response_code(403);
             echo json_encode([
                 'success' => false,
@@ -48,6 +51,9 @@ function verifyCsrfToken()
     }
 
     if (empty($token) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        if (function_exists('logSecurityOrErrorEvent')) {
+            logSecurityOrErrorEvent('security_violation', 'warning', $route ?: 'api', 'Verifikasi CSRF token Admin gagal');
+        }
         http_response_code(403);
         echo json_encode([
             'success' => false,

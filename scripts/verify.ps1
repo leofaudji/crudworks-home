@@ -68,5 +68,42 @@ if ($oversized.Count -gt 0) {
     Write-Host "Semua file <= 500 baris." -ForegroundColor Green
 }
 
+Write-Host "`n== 5. Audit Keamanan Dasar (API, Aset & Frontend) ==" -ForegroundColor Cyan
+$secFailed = 0
+
+$errLeaks = Select-String -Path "api/controllers/*.php","api/config/*.php" -Pattern "errorResponse\(.*getMessage\(\)"
+if ($errLeaks) {
+    Write-Host "FAIL: Ditemukan kebocoran getMessage() pada errorResponse():" -ForegroundColor Red
+    $errLeaks | ForEach-Object { Write-Host "  $($_.Filename):$($_.LineNumber)" -ForegroundColor Red }
+    $secFailed++
+} else {
+    Write-Host "API Error Sanitization: OK (0 kebocoran)" -ForegroundColor Green
+}
+
+if (-not (Test-Path "uploads/.htaccess")) {
+    Write-Host "FAIL: uploads/.htaccess tidak ditemukan!" -ForegroundColor Red
+    $secFailed++
+} else {
+    Write-Host "Asset Upload Protection (uploads/.htaccess): OK" -ForegroundColor Green
+}
+
+$rootHt = Get-Content ".htaccess" -Raw -ErrorAction SilentlyContinue
+if (-not ($rootHt -match "Content-Security-Policy")) {
+    Write-Host "FAIL: Header Content-Security-Policy belum ada di .htaccess!" -ForegroundColor Red
+    $secFailed++
+} else {
+    Write-Host "CSP Header (.htaccess): OK" -ForegroundColor Green
+}
+
+$evalHits = Select-String -Path ($jsFiles | ForEach-Object { $_.FullName }) -Pattern "\beval\s*\("
+if ($evalHits) {
+    Write-Host "FAIL: Ditemukan pemanggilan eval() di JavaScript!" -ForegroundColor Red
+    $secFailed++
+} else {
+    Write-Host "Frontend Safe JS (no eval): OK" -ForegroundColor Green
+}
+
+if ($secFailed -gt 0) { exit 1 }
+
 Write-Host "`nVerifikasi selesai dengan status LOLOS." -ForegroundColor Green
 exit 0

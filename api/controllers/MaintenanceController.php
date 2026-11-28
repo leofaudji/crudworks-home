@@ -393,7 +393,8 @@ if ($method === 'POST' && $id && is_numeric($id) && $action === 'create-invoice'
         ], "Faktur perpanjangan {$nomorInvoice} berhasil diterbitkan!");
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal membuat faktur perpanjangan: ' . $e->getMessage(), 500);
+        error_log('[MaintenanceController.php] ' . $e->getMessage());
+        errorResponse('Gagal membuat faktur perpanjangan. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

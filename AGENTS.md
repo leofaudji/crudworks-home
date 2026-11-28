@@ -135,14 +135,20 @@ Daftarkan path modul ke pemetaan rute di `app.js` agar modul di-load secara dina
 6. **Sinkronisasi DB & PWA**: Setiap perubahan SQL wajib diperbarui di `database.sql` & `docs/prd/03-desain-database.md`; setiap perubahan JS/CSS wajib menaikkan `CACHE_NAME` di `sw.js` (atau `portal/sw.js`).
 7. **Satu Pintu Dialog**: Dilarang memakai `alert()`, `confirm()`, `prompt()` bawaan browser; gunakan `SweetAlert2`, `App.confirm()`, atau `App.modal()`.
 
-### Aturan Keamanan & Integritas Keuangan (Wajib 6 Poin)
+### Aturan Keamanan & Integritas Keuangan (Wajib 10 Poin — Berlaku Setiap Perubahan File)
 
-1. **Upload Terpusat**: Gunakan `saveUploadedFile()` untuk unggahan file (validasi MIME `finfo`, batas ukuran, nama acak).
+Setiap kali menambah atau memodifikasi file (**aset, API, maupun frontend**), pengembang dan AI Agent **wajib** memeriksa potensi celah keamanan berikut sebelum menyelesaikan tugas:
+
+1. **Upload Terpusat & Proteksi Aset (`uploads/.htaccess`, `.htaccess`)**: Gunakan `saveUploadedFile()` untuk unggahan file (validasi MIME `finfo`, batas ukuran, nama acak). Pastikan `uploads/.htaccess` tetap memblokir eksekusi PHP/skrip dan `.htaccess` utama memblokir akses langsung ke `.env`, `backups/`, `scratch/`, `database.sql`, serta menjaga header `Content-Security-Policy` dan header keamanan lainnya.
 2. **Anti Double-Submit**: Gunakan `App.btnLoading()` di tombol mutasi frontend dan cek idempotency di backend agar konversi/transaksi tidak dobel.
 3. **Presisi Keuangan**: Gunakan `DECIMAL(15,2)` dan `round($val, 2)` dengan toleransi lunas `<= 0.01`.
 4. **Isolasi Data Publik**: Endpoint publik & Portal Klien wajib _explicit `SELECT`_ tanpa `catatan_internal` atau data klien lain.
 5. **Proteksi Hapus Transaksi**: Tolak `DELETE` permanen pada faktur `lunas`/berbayar, kontrak sah, atau jurnal tutup buku; gunakan status `batal`/`nonaktif`.
-6. **Error Ramah Pengguna**: Kembalikan pesan bahasa Indonesia yang aman via `errorResponse()` tanpa membocorkan detail SQL/stack trace.
+6. **Error Ramah Pengguna (Zero Leak)**: Dilarang membocorkan `$e->getMessage()`, detail SQL, atau stack trace ke `errorResponse()`; catat error teknis ke `error_log()` dan kembalikan pesan bahasa Indonesia yang aman.
+7. **Autentikasi, Brute Force & CORS**: Endpoint login/reset (Admin maupun Portal Klien) wajib menerapkan rate limiting per akun dan per IP (`login_attempts`), pesan error netral (anti username enumeration), serta pembatasan `Access-Control-Allow-Origin` hanya untuk host resmi aplikasi.
+8. **Keamanan Frontend (XSS & CSRF)**: Seluruh data dinamis yang dirender ke `innerHTML` wajib dibungkus `App.escapeHtml()` (atau `esc()` di Portal), dilarang memakai `eval()` / menyisipkan skrip eksternal di luar whitelist CSP, dan seluruh mutasi wajib mengirim `X-CSRF-Token`.
+9. **Gerbang Audit Keamanan Otomatis**: Pastikan seluruh cek pada `scripts/verify.ps1` (sintaks PHP/JS, JSON, dan audit keamanan dasar) lolos tanpa error setelah edit terakhir.
+10. **Log Terpusat Error Aplikasi & Insiden Keamanan (Menu Tersendiri)**: Setiap exception/error aplikasi (`catch (\Throwable $e)`), pemicuan brute force / rate limit (Admin maupun Portal Klien), kegagalan CSRF, penolakan akses RBAC, maupun penolakan upload wajib dicatat ke database (`security_error_logs`) via helper terpadu agar dapat dipantau langsung di **menu tersendiri** (`#/security-logs` — *Log Keamanan & Error*, permission `audit.view`), selain tetap dicatat ke `error_log()` server dan tidak pernah dibocorkan ke respons API publik.
 
 ### Aturan Tata Kelola, Rilis & Definition of Done (Wajib 6 Poin)
 

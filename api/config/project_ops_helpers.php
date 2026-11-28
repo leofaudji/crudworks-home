@@ -419,7 +419,8 @@ function handleProjectChangeRequests(Database $db, int $projectId, string $metho
             successResponse(['invoice_id' => $newInvId, 'nomor_invoice' => $nomorInvoice], "Faktur Adendum {$nomorInvoice} berhasil diterbitkan", 201);
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal menerbitkan faktur adendum: ' . $e->getMessage(), 500);
+            error_log('[project_ops_helpers.php] ' . $e->getMessage());
+            errorResponse('Gagal menerbitkan faktur adendum. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 

@@ -267,7 +267,8 @@ if ($method === 'POST' && !$action) {
         successResponse(['id' => $quotationId, 'nomor_penawaran' => $nomorPenawaran], 'Surat penawaran harga berhasil dibuat', 201);
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal menyimpan penawaran harga: ' . $e->getMessage(), 500);
+        error_log('[QuotationController.php] ' . $e->getMessage());
+        errorResponse('Gagal menyimpan penawaran harga. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 
@@ -369,7 +370,8 @@ if ($method === 'PUT' && $id && is_numeric($id)) {
         successResponse(['id' => (int)$id], 'Surat penawaran harga berhasil diperbarui');
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal memperbarui penawaran harga: ' . $e->getMessage(), 500);
+        error_log('[QuotationController.php] ' . $e->getMessage());
+        errorResponse('Gagal memperbarui penawaran harga. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 
@@ -474,7 +476,8 @@ if ($method === 'POST' && $id && is_numeric($id) && $action === 'convert') {
         ], "Penawaran berhasil dikonversi menjadi Faktur {$nomorInvoice}!");
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal mengonversi penawaran ke faktur: ' . $e->getMessage(), 500);
+        error_log('[QuotationController.php] ' . $e->getMessage());
+        errorResponse('Gagal mengonversi penawaran ke faktur. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

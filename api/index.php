@@ -42,6 +42,7 @@ require_once __DIR__ . '/config/portal_helpers.php';
 require_once __DIR__ . '/config/enterprise_helpers.php';
 require_once __DIR__ . '/config/smtp_helpers.php';
 require_once __DIR__ . '/config/accounting_helpers.php';
+require_once __DIR__ . '/config/security_log_helpers.php';
 require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/middleware/rbac.php';
 require_once __DIR__ . '/middleware/csrf.php';
@@ -473,6 +474,18 @@ try {
             require_once $controllerPath . 'AuditController.php';
             break;
 
+        case 'security-logs':
+            require_once $controllerPath . 'SecurityLogController.php';
+            break;
+
+        case 'ops-monitor':
+            require_once $controllerPath . 'OpsMonitorController.php';
+            break;
+
+        case 'calendar':
+            require_once $controllerPath . 'CalendarController.php';
+            break;
+
         case 'backup':
             require_once $controllerPath . 'BackupController.php';
             break;
@@ -498,7 +511,9 @@ try {
     if ($e->getCode() == 23000 || $e->getCode() == '23000' || strpos($msg, '1451') !== false) {
         errorResponse('Data tidak dapat dihapus karena masih terhubung dengan data aktif di modul lain (seperti penawaran, faktur, atau proyek). Hapus data terkait terlebih dahulu atau ubah status menjadi Nonaktif.', 400);
     }
-    errorResponse('Kesalahan Database: ' . $msg, 500);
+    logAppException((string)($route ?? 'api'), 'Kesalahan database pada endpoint API', $e);
+    errorResponse('Terjadi kesalahan pada database. Detail teknis telah dicatat di Log Keamanan & Error.', 500);
 } catch (\Throwable $e) {
-    errorResponse('Terjadi kesalahan internal: ' . $e->getMessage(), 500);
+    logAppException((string)($route ?? 'api'), 'Kesalahan internal aplikasi', $e);
+    errorResponse('Terjadi kesalahan internal pada sistem. Silakan coba lagi.', 500);
 }

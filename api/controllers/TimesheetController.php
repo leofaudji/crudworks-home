@@ -324,7 +324,8 @@ if ($method === 'POST' && $action === 'generate-invoice') {
         ], "Faktur penagihan jam kerja {$nomorInvoice} berhasil diterbitkan!");
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal membuat faktur dari jam kerja: ' . $e->getMessage(), 500);
+        error_log('[TimesheetController.php] ' . $e->getMessage());
+        errorResponse('Gagal membuat faktur dari jam kerja. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

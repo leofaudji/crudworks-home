@@ -16,6 +16,13 @@
                 "icon": "ri-node-tree",
                 "url": "#/app-flow",
                 "perm": "dashboard.view"
+            },
+            {
+                "id": 37,
+                "nama": "Kalender Operasional",
+                "icon": "ri-calendar-event-line",
+                "url": "#/calendar",
+                "perm": "dashboard.view"
             }
         ]
     },
@@ -229,10 +236,17 @@
                 "perm": "audit.view"
             },
             {
-                "id": 35,
-                "nama": "Riwayat Email",
-                "icon": "ri-mail-check-line",
-                "url": "#/email-logs",
+                "id": 36,
+                "nama": "Log Keamanan & Error",
+                "icon": "ri-shield-keyhole-line",
+                "url": "#/security-logs",
+                "perm": "audit.view"
+            },
+            {
+                "id": 38,
+                "nama": "Monitor Operasional",
+                "icon": "ri-pulse-line",
+                "url": "#/ops-monitor",
                 "perm": "audit.view"
             },
             {

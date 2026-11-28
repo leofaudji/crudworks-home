@@ -118,6 +118,42 @@ Untuk performa tinggi dan isolasi sesi antar-proses:
 ## 6. Protokol Audit Trail
 
 Setiap aksi penambahan (`INSERT`), perubahan (`UPDATE`), dan penghapusan (`DELETE`) pada tabel bisnis wajib memicu fungsi:
+`logActivity($aksi, $tabel, $recordId, $oldData, $newData)` yang menyimpan aktor, IP address, timestamp, dan perubahan data ke tabel `audit_logs`.
+
+---
+
+## 7. Perlindungan Aset, Autentikasi Lanjutan & Header Keamanan
+
+1. **Keamanan Folder Aset & Unggahan**:
+   - `.htaccess` root memblokir akses HTTP langsung ke `docs/`, `scratch/`, `backups/`, `storage/`, `scripts/`, `.git/`, `.env`, `database.sql`, serta file `.sql`/`.log`/`.ini`/`.bak`/`.ps1`.
+   - `uploads/.htaccess` menonaktifkan engine PHP (`php_flag engine off`), `Options -ExecCGI -Indexes`, dan memblokir eksekusi skrip berbahaya di dalam folder unggahan.
+2. **Header Keamanan & Content-Security-Policy (CSP)**:
+   - `.htaccess` dan `api/index.php` mengirim `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, dan `Content-Security-Policy` (membatasi sumber skrip, font, frame PDF `blob:`, `object-src 'none'`, dan `frame-ancestors 'self'`).
+3. **Pembatasan CORS**:
+   - `api/index.php` hanya mengizinkan `Access-Control-Allow-Origin` jika host pada `Origin` cocok dengan `HTTP_HOST`, `HTTP_X_FORWARDED_HOST`, atau host `APP_URL`.
+4. **Proteksi Brute Force, Enumerasi & 2FA**:
+   - Login Admin (`AuthController.php`) dan Portal Klien (`PortalAuthController.php`) menerapkan pesan error netral, rate limiting per akun dan per IP (`login_attempts`, maks. 15 percobaan/IP dalam 15 menit), serta opsional **2FA TOTP** dan manajemen sesi aktif untuk akun Admin/staf.
+5. **Sanitasi Error API**:
+   - Detail exception backend dicatat via `error_log()`, bukan dikirim langsung melalui `errorResponse()`.
+6. **Menu Tersendiri — Log Keamanan & Error Aplikasi (`#/security-logs`)**:
+   - Seluruh insiden keamanan dan error teknis aplikasi dipisahkan dari log aktivitas bisnis (`#/audit`) ke dalam **menu tersendiri** di bawah grup *SISTEM & PENGATURAN* (`perm: audit.view`).
+   - Kategori kejadian yang wajib dicatat ke tabel `security_error_logs`:
+     - `app_error`: Exception/error fatal pada controller API (`catch (\Throwable $e)`), lengkap dengan endpoint, pesan teknis, dan baris file (hanya dapat dilihat Admin berizin `audit.view`).
+     - `brute_force`: Pemicuan batas percobaan gagal login Admin/Portal Klien (per akun maupun per IP), lockout akun, serta lonjakan permintaan reset kata sandi.
+     - `security_violation`: Kegagalan verifikasi `X-CSRF-Token`, akses origin CORS tidak sah, penolakan RBAC (`403`), dan penolakan unggahan file berbahaya.
+
+---
+
+## 8. Checklist Audit Keamanan Wajib Setiap Perubahan File
+
+Sebelum perubahan pada file aset, API, maupun frontend dinyatakan selesai:
+
+| Lapisan | Pemeriksaan Wajib |
+|---|---|
+| **Aset & Server** | `uploads/.htaccess` aktif, tidak ada file sensitif terekspos di `.htaccess`, header CSP tetap kompatibel tanpa membuka `object-src`. |
+| **API & Database** | Seluruh query memakai Prepared Statements (`?`), endpoint terproteksi `authCheck()` + `checkPermission()` + `verifyCsrfToken()`, tidak ada `$e->getMessage()` di `errorResponse()`. |
+| **Frontend** | Seluruh output dinamis di `innerHTML` terbungkus `App.escapeHtml()` / `esc()`, tidak ada `eval()`, dan mutasi mengirim `X-CSRF-Token`. |
+| **Verifikasi Terpadu** | Menjalankan `powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` dengan status **LOLOS**. |
 ```php
 logActivity($aksi, $tabel, $recordId, $oldData = null, $newData = null);
 ```

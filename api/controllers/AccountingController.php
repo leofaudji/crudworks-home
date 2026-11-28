@@ -200,7 +200,8 @@ if ($id === 'journals') {
             successResponse(['id' => $jId, 'nomor_jurnal' => $no], 'Jurnal manual berhasil dicatat', 201);
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            errorResponse('Gagal menyimpan jurnal: ' . $e->getMessage(), 500);
+            error_log('[AccountingController.php] ' . $e->getMessage());
+            errorResponse('Gagal menyimpan jurnal. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 
@@ -525,7 +526,8 @@ if ($id === 'periods') {
             successResponse(['periode' => $periode, 'closing_journal_id' => $closingJournalId], "Periode {$periode} berhasil ditutup buku & dikunci");
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            errorResponse('Gagal menutup periode: ' . $e->getMessage(), 500);
+            error_log('[AccountingController.php] ' . $e->getMessage());
+            errorResponse('Gagal menutup periode. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 

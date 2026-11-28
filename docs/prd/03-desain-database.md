@@ -336,6 +336,7 @@ CREATE TABLE IF NOT EXISTS `notifications` (
 - `client_tickets` menyimpan tiket gangguan & permintaan klien (`nomor_tiket`, `client_id`, `project_id`, `maintenance_id`, `kategori`, `prioritas`, `sumber_laporan`, `cakupan_biaya` [`sla_gratis`, `garansi`, `berbayar`], `total_durasi_menit`, `quotation_id`, `invoice_id`, `status`).
 - `client_ticket_logs` mencatat log aktivitas support internal per tiket (`ticket_id`, `actor_name`, `tipe_aktivitas`, `durasi_menit`, `is_billable`, `ringkasan`).
 - `document_templates` menyimpan pustaka template dokumen SPH & SPK beserta klausul dinamis (`nama_template`, `jenis` [`sph`, `spk`], `kategori`, `judul_default`, `salam_pembuka`, `ruang_lingkup_fitur`, `timeline_pengerjaan`, `isi_pasal`, `garansi_hari`, `is_default`, `status`).
+- `security_error_logs` menyimpan log terpusat error aplikasi dan insiden keamanan untuk menu tersendiri `#/security-logs` (`kategori` [`app_error`, `brute_force`, `security_violation`], `tingkat` [`info`, `warning`, `critical`], `endpoint`, `pesan`, `detail_teknis`, `ip_address`, `user_id`, `user_agent`, `created_at`).
 
 ---
 
@@ -346,3 +347,7 @@ Setiap kali ada perubahan skema atau data awal database (tambah tabel, tambah ko
 2. **Eksekusi Otomatis 1x Saat Refresh**: Ketika aplikasi di-refresh pada server produksi ([index.php](file:///d:/laragon/www/crudworks-home/index.php)), runner [migration_runner.php](file:///d:/laragon/www/crudworks-home/api/config/migration_runner.php) otomatis membaca seluruh file `scratch/*.sql` secara berurutan.
 3. **Pelacakan Anti-Duplikat (`schema_migrations`)**: Setiap file yang berhasil dijalankan langsung dicatat ke tabel `schema_migrations` (`filename`, `checksum`, `executed_at`). Pada refresh berikutnya, file yang sudah tercatat **tidak akan dijalankan ulang**.
 4. **Backward-Compatible & Idempotent**: Kolom baru wajib `NULL` atau memiliki `DEFAULT` yang aman, dan runner tetap toleran terhadap error duplikat kolom/indeks (`1060`, `1061`, `1050`).
+
+### Tabel Pemantauan & Integritas Tambahan
+- `security_error_logs`: Menyimpan error aplikasi (`app_error`), percobaan brute force (`brute_force`), dan pelanggaran keamanan (`security_violation`) beserta status `is_resolved`.
+- `ops_anomaly_resolutions`: Menyimpan kunci anomali integritas keuangan (`anomaly_key`) yang sudah ditinjau/diselesaikan oleh administrator.

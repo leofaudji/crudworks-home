@@ -2,6 +2,7 @@
 import { App } from '../app.js';
 import { registerQuotationActions } from '../core/quotation-actions.js';
 import { fetchDocumentTemplates, resolveTemplateVariables } from '../core/template-library.js';
+import { initSplitViewController, renderQuotationSplitDetail } from '../core/split-view.js';
 import {
     DEFAULT_SALAM_PEMBUKA,
     DEFAULT_RUANG_LINGKUP_FITUR,
@@ -76,30 +77,36 @@ export async function init(container) {
                         <input type="text" id="filter-quo-search" placeholder="Cari penawaran, klien..."
                                class="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500">
                     </div>
+                    <button type="button" id="quo-split-toggle" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 inline-flex items-center gap-1.5 transition shrink-0" title="Mode Split-View Kiri-Kanan">
+                        <i class="ri-layout-column-line"></i><span>Split-View</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Table Container -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xs overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="data-table w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-[10px] font-bold uppercase text-slate-500 font-mono border-b border-slate-200/80 dark:border-slate-800">
-                                <th class="py-3 px-6">No. Penawaran</th>
-                                <th class="py-3 px-4">Tanggal</th>
-                                <th class="py-3 px-4">Berlaku s/d</th>
-                                <th class="py-3 px-4">Calon Klien & Proyek</th>
-                                <th class="py-3 px-4 text-right">Nilai Estimasi (Rp)</th>
-                                <th class="py-3 px-4 text-center">Status</th>
-                                <th class="py-3 px-6 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="quotation-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr><td colspan="7" class="py-12 text-center text-slate-400">Memuat data penawaran...</td></tr>
-                        </tbody>
-                    </table>
+            <!-- Table / Split-View Container -->
+            <div id="quo-split-layout" class="grid grid-cols-1 gap-5 items-start">
+                <div id="quo-list-wrap" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="data-table w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-[10px] font-bold uppercase text-slate-500 font-mono border-b border-slate-200/80 dark:border-slate-800">
+                                    <th class="py-3 px-6">No. Penawaran</th>
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Berlaku s/d</th>
+                                    <th class="py-3 px-4">Calon Klien & Proyek</th>
+                                    <th class="py-3 px-4 text-right">Nilai Estimasi (Rp)</th>
+                                    <th class="py-3 px-4 text-center">Status</th>
+                                    <th class="py-3 px-6 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quotation-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <tr><td colspan="7" class="py-12 text-center text-slate-400">Memuat data penawaran...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="quotation-pagination" class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500"></div>
                 </div>
-                <div id="quotation-pagination" class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500"></div>
+                <div id="quo-split-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xs lg:sticky lg:top-4 max-h-[calc(100vh-140px)] overflow-y-auto"></div>
             </div>
         </div>
 
@@ -494,6 +501,27 @@ export async function init(container) {
     document.getElementById('form-quo-diskon-tipe')?.addEventListener('change', calculateQuoTotals);
     document.getElementById('form-quo-diskon-val')?.addEventListener('input', calculateQuoTotals);
     document.getElementById('form-quo-pajak-persen')?.addEventListener('input', calculateQuoTotals);
+
+    const quoSplitCtrl = initSplitViewController({
+        toggleBtnId: 'quo-split-toggle',
+        layoutId: 'quo-split-layout',
+        listWrapId: 'quo-list-wrap',
+        detailPanelId: 'quo-split-panel',
+        storageKey: 'crudworks_split_quotations',
+        emptyTitle: 'Pilih Surat Penawaran di Sebelah Kiri',
+        emptySubtitle: 'Klik salah satu baris penawaran untuk meninjau rincian item, ruang lingkup, dan aksi cepat di panel kanan.'
+    });
+
+    document.getElementById('quotation-tbody')?.addEventListener('click', (e) => {
+        if (!quoSplitCtrl.isEnabled() || e.target.closest('button, a, select, input')) return;
+        const tr = e.target.closest('tr');
+        const btn = tr?.querySelector('[onclick*="printQuotationPdf("], [onclick*="editQuotation("]');
+        const m = btn?.getAttribute('onclick')?.match(/\((\d+)/);
+        if (!m) return;
+        document.querySelectorAll('#quotation-tbody tr').forEach((r) => r.classList.remove('bg-primary-50/60', 'dark:bg-primary-950/30'));
+        tr.classList.add('bg-primary-50/60', 'dark:bg-primary-950/30');
+        renderQuotationSplitDetail('quo-split-panel', m[1]);
+    });
 
     await loadQuotations();
 }

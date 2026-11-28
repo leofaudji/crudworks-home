@@ -293,7 +293,8 @@ if ($method === 'POST' && $id && is_numeric($id) && $action === 'convert-invoice
         $pdo->commit();
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal membuat faktur tambahan: ' . $e->getMessage(), 500);
+        error_log('[TicketController.php] ' . $e->getMessage());
+        errorResponse('Gagal membuat faktur tambahan. Silakan coba lagi atau hubungi administrator.', 500);
     }
 
     clearCache(['invoices', 'dashboard']);
@@ -358,7 +359,8 @@ if ($method === 'POST' && $id && is_numeric($id) && $action === 'convert-quotati
         $pdo->commit();
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal membuat penawaran (SPH): ' . $e->getMessage(), 500);
+        error_log('[TicketController.php] ' . $e->getMessage());
+        errorResponse('Gagal membuat penawaran (SPH). Silakan coba lagi atau hubungi administrator.', 500);
     }
 
     clearCache(['dashboard']);

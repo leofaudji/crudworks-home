@@ -77,7 +77,8 @@ if ($id && is_numeric($id)) {
             successResponse(['id' => $roleId], 'Izin peran berhasil diperbarui');
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal memperbarui izin peran: ' . $e->getMessage(), 500);
+            error_log('[RoleController.php] ' . $e->getMessage());
+            errorResponse('Gagal memperbarui izin peran. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 

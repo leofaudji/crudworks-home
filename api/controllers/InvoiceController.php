@@ -233,7 +233,8 @@ if ($id && is_numeric($id)) {
             successResponse(['id' => $invoiceId], 'Invoice berhasil diperbarui');
         } catch (\Throwable $e) {
             $pdo->rollBack();
-            errorResponse('Gagal memperbarui invoice: ' . $e->getMessage(), 500);
+            error_log('[InvoiceController.php] ' . $e->getMessage());
+            errorResponse('Gagal memperbarui invoice. Silakan coba lagi atau hubungi administrator.', 500);
         }
     }
 
@@ -394,7 +395,8 @@ if ($method === 'POST') {
         successResponse(['id' => $newInvoiceId, 'nomor_invoice' => $nomorInvoice], 'Invoice berhasil dibuat');
     } catch (\Throwable $e) {
         $pdo->rollBack();
-        errorResponse('Gagal membuat invoice: ' . $e->getMessage(), 500);
+        error_log('[InvoiceController.php] ' . $e->getMessage());
+        errorResponse('Gagal membuat invoice. Silakan coba lagi atau hubungi administrator.', 500);
     }
 }
 

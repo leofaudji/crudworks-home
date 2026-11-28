@@ -1,0 +1,286 @@
+/* ===== Aplikasi Keuangan Bagi Hasil - Core Stylesheet ===== */
+/* Cloudflare-Inspired Sidebar + Windows 11 Taskbar & Start Menu + Fintech Accounting Grids */
+
+:root {
+    --primary-color: #ea580c;
+    --primary-50: #fff7ed;
+    --primary-100: #ffedd5;
+    --primary-200: #fed7aa;
+    --primary-600: #ea580c;
+    --primary-700: #c2410c;
+    --font-sans-app: 'Inter', system-ui, sans-serif;
+    --font-mono-finance: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ===== Scrollbars ===== */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+    width: 3px;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* ===== Financial Typography & Tabular Figures ===== */
+.font-mono {
+    font-family: var(--font-mono-finance) !important;
+    font-variant-numeric: tabular-nums slashed-zero !important;
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    letter-spacing: -0.015em;
+}
+
+.data-table td.text-right,
+.data-table th.text-right,
+.font-tabular,
+.tabular-nums,
+.stat-card .text-2xl,
+.kpi-number,
+.currency-figure {
+    font-variant-numeric: tabular-nums slashed-zero !important;
+    font-feature-settings: 'tnum' 1, 'zero' 1 !important;
+}
+
+.badge-mono {
+    font-family: var(--font-mono-finance);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: 'tnum' 1, 'zero' 1;
+    letter-spacing: -0.02em;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.375rem;
+    background-color: rgba(243, 244, 246, 0.85);
+    color: #4b5563;
+    border: 1px solid rgba(229, 231, 235, 0.8);
+}
+
+/* ===== Font Size Scaling ===== */
+html.font-size-small { font-size: 13px; }
+html.font-size-normal { font-size: 14px; }
+html.font-size-large { font-size: 15px; }
+html.font-size-xl { font-size: 16px; }
+
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tooltipFadeIn {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(60px) scale(0.95); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes toast-out {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to { opacity: 0; transform: translateX(60px) scale(0.95); }
+}
+@keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(20px, -25px) scale(1.06); }
+    66% { transform: translate(-15px, 15px) scale(0.95); }
+}
+.animate-fadeIn { animation: fadeIn 0.3s ease forwards; }
+.smooth-content {
+    transition: opacity 0.18s ease;
+}
+.smooth-content.is-refreshing {
+    opacity: 0.52;
+    pointer-events: none;
+}
+.animate-slideUp { animation: slideUp 0.35s ease forwards; }
+.animate-blob { animation: blob 8s infinite ease-in-out; }
+.animation-delay-2000 { animation-delay: 2s; }
+.animation-delay-4000 { animation-delay: 4s; }
+.toast-enter { animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.toast-leave { animation: toast-out 0.25s ease forwards; }
+
+/* ===== Print Optimization ===== */
+@media print {
+    @page {
+        margin: 12mm 15mm;
+        size: auto;
+    }
+    #sidebar,
+    header,
+    footer,
+    #toast-container,
+    #windows-taskbar,
+    #windows-start-menu,
+    #taskbar-flyout,
+    #nav-layout-dropdown,
+    #calculator-modal,
+    #preferences-modal,
+    #about-modal,
+    #omni-search-modal,
+    #pwa-install-banner,
+    .no-print,
+    button:not(.allow-print),
+    .pagination-wrapper {
+        display: none !important;
+    }
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.4 !important;
+    }
+    body.layout-bottom main,
+    body.layout-top main {
+        padding: 0 !important;
+    }
+    #app-content {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .bg-white, .bg-gray-50, .bg-slate-50 {
+        background-color: transparent !important;
+        border-color: #cbd5e1 !important;
+    }
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 9.5pt !important;
+    }
+    thead {
+        display: table-header-group !important;
+    }
+    tr {
+        page-break-inside: avoid !important;
+    }
+    th {
+        background-color: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 6px 8px !important;
+    }
+    td {
+        border: 1px solid #cbd5e1 !important;
+        color: #1e293b !important;
+        padding: 5px 8px !important;
+    }
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}
+
+
+/* ===== 6. Smooth Page Entry Transition ===== */
+@keyframes pageEnter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.page-enter {
+    animation: pageEnter 0.2s ease-out;
+}
+
+
+/* ===== Web Interface Guidelines & Enterprise Design Compliance ===== */
+html.dark {
+    color-scheme: dark;
+}
+
+.dark select {
+    background-color: #0f172a;
+    color: #f8fafc;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+    touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--primary-color, #4f46e5);
+    outline-offset: 2px;
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
+}
+
+[id$="-modal"] > div,
+.app-dialog-box {
+    overscroll-behavior: contain;
+}
+
+@media (pointer: fine) {
+    html {
+        overscroll-behavior: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* ===== Mode Privasi / Masking Nominal (Screen-Share) ===== */
+body.privacy-mode .currency-figure,
+body.privacy-mode .kpi-number,
+body.privacy-mode [data-privacy-blur="1"] {
+    filter: blur(7px) !important;
+    user-select: none !important;
+    transition: filter 0.15s ease;
+}
+
+body.privacy-mode [data-privacy-blur="1"]:hover {
+    filter: blur(3px) !important;
+}
+

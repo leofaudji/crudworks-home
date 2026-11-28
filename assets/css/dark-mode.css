@@ -1,0 +1,887 @@
+/* ===== 7. Comprehensive Dark Mode Foundation & Overrides ===== */
+html.dark {
+    color-scheme: dark;
+}
+
+html.dark body {
+    background-color: #0b0f19 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Sidebar Dark Theme */
+html.dark #sidebar {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+}
+
+html.dark #sidebar .border-b,
+html.dark #sidebar .border-t {
+    border-color: #1e293b !important;
+}
+
+html.dark #sidebar .sidebar-brand-text h1 {
+    color: #f8fafc !important;
+}
+
+html.dark #sidebar .sidebar-brand-text p {
+    color: #94a3b8 !important;
+}
+
+html.dark #sidebar #sidebar-search {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #sidebar #sidebar-search::placeholder {
+    color: #64748b !important;
+}
+
+html.dark #sidebar .sidebar-section-header:hover {
+    background-color: #1e293b !important;
+}
+
+html.dark #sidebar .sidebar-section-title {
+    color: #94a3b8 !important;
+}
+
+html.dark #sidebar .section-chevron {
+    color: #64748b !important;
+}
+
+html.dark #sidebar .menu-item {
+    color: #cbd5e1 !important;
+}
+
+html.dark #sidebar .menu-item:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+html.dark #sidebar .menu-item.active {
+    background-color: rgba(234, 88, 12, 0.18) !important;
+    color: var(--primary-400, #fb923c) !important;
+}
+
+html.dark #sidebar .submenu-item {
+    color: #94a3b8 !important;
+}
+
+html.dark #sidebar .submenu-item:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+html.dark #sidebar .submenu-item.active {
+    color: var(--primary-400, #fb923c) !important;
+}
+
+html.dark #sidebar .sidebar-user-box button:hover {
+    background-color: #1e293b !important;
+}
+
+html.dark #sidebar #user-name {
+    color: #f1f5f9 !important;
+}
+
+/* Topbar Header & Controls */
+html.dark header {
+    background-color: rgba(15, 23, 42, 0.92) !important;
+    border-color: #1e293b !important;
+}
+
+html.dark header #page-title {
+    color: #f8fafc !important;
+}
+
+html.dark header #page-subtitle {
+    color: #94a3b8 !important;
+}
+
+html.dark header button {
+    color: #cbd5e1 !important;
+}
+
+html.dark header button:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+html.dark header .border-slate-200 {
+    border-color: #1e293b !important;
+}
+
+html.dark header input,
+html.dark header .bg-slate-50 {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Layout picker dropdown */
+html.dark #nav-layout-dropdown {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #nav-layout-dropdown .border-b,
+html.dark #nav-layout-dropdown .border-t {
+    border-color: #1e293b !important;
+}
+
+html.dark #nav-layout-dropdown button {
+    color: #cbd5e1 !important;
+}
+
+html.dark #nav-layout-dropdown button:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+
+/* Topbar Notification Popover */
+html.dark #topbar-notif-popover {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #topbar-notif-popover .bg-slate-50 {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+html.dark #topbar-notif-popover h4 {
+    color: #f8fafc !important;
+}
+
+html.dark #topbar-notif-popover .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #1e293b !important;
+}
+
+/* Breadcrumb Bar */
+html.dark #page-breadcrumb-bar {
+    border-color: #1e293b !important;
+}
+
+html.dark #page-breadcrumb {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    border-color: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+/* Footer */
+html.dark footer {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    border-color: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+/* Windows 11 Taskbar & Start Menu Dark Theme */
+html.dark #windows-taskbar {
+    background: rgba(15, 23, 42, 0.94) !important;
+    border-color: #1e293b !important;
+    box-shadow: 0 4px 25px -4px rgba(0, 0, 0, 0.45), 0 -2px 15px -2px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.dark .taskbar-app-tab:hover {
+    background: rgba(30, 41, 59, 0.85) !important;
+    color: #ffffff !important;
+}
+
+html.dark .taskbar-app-tab.active {
+    background: rgba(234, 88, 12, 0.22) !important;
+    color: #fb923c !important;
+}
+
+html.dark #windows-start-menu {
+    background: rgba(15, 23, 42, 0.98) !important;
+    border-color: #1e293b !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65) !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark .start-panel-left {
+    background: #0b0f19 !important;
+}
+
+html.dark .start-panel-right {
+    background: #0f172a !important;
+}
+
+html.dark .start-panel-cat-btn {
+    color: #cbd5e1 !important;
+}
+
+html.dark .start-panel-cat-btn:hover {
+    background: #1e293b !important;
+    color: #ffffff !important;
+}
+
+html.dark .start-panel-cat-btn.active {
+    background: rgba(234, 88, 12, 0.12) !important;
+    color: #fb923c !important;
+    border-color: transparent !important;
+}
+html.dark .start-menu-search-wrap {
+    background: #111827;
+    border-bottom-color: #1e293b;
+}
+html.dark .start-menu-search-input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+html.dark .start-menu-pinned-section {
+    background: #0f172a;
+    border-bottom-color: #1e293b;
+}
+html.dark .start-menu-pinned-item {
+    color: #94a3b8;
+}
+html.dark .start-menu-pinned-item:hover {
+    background: #1e293b;
+    color: #fb923c;
+}
+html.dark .start-menu-group {
+    border-bottom-color: #334155;
+}
+html.dark .start-menu-group-title {
+    color: #94a3b8;
+}
+html.dark .start-menu-group-icon {
+    color: #94a3b8;
+}
+html.dark .start-menu-recent-item {
+    color: #cbd5e1;
+}
+html.dark .start-menu-recent-heading,
+html.dark .start-menu-recent-item i {
+    color: #94a3b8;
+}
+html.dark .start-menu-recent-item:hover {
+    background: #1e293b;
+    color: #ffffff;
+}
+
+html.dark .start-menu-item {
+    color: #cbd5e1 !important;
+}
+html.dark .start-menu-item:hover {
+    background: #1e293b !important;
+    color: #ffffff !important;
+}
+html.dark .start-menu-item.active {
+    background: rgba(234, 88, 12, 0.18) !important;
+    color: #fb923c !important;
+}
+html.dark .start-menu-parent-btn.open {
+    background: rgba(234, 88, 12, 0.12) !important;
+    color: #fb923c !important;
+}
+html.dark .start-menu-icon {
+    background: transparent !important;
+    color: #94a3b8 !important;
+    border-color: transparent !important;
+}
+html.dark .start-menu-item:hover .start-menu-icon,
+html.dark .start-menu-item.active .start-menu-icon,
+html.dark .start-menu-parent-btn:hover .start-menu-icon,
+html.dark .start-menu-parent-btn.open .start-menu-icon {
+    background: transparent !important;
+    color: #fb923c !important;
+    border-color: transparent !important;
+}
+
+html.dark .start-submenu {
+    border-color: transparent !important;
+    background: transparent !important;
+}
+html.dark .start-menu-subitem {
+    color: #94a3b8 !important;
+}
+html.dark .start-menu-subitem:hover {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+}
+html.dark .start-menu-subitem.active {
+    background: rgba(234, 88, 12, 0.18) !important;
+    color: #fb923c !important;
+}
+html.dark .start-submenu-icon {
+    color: #94a3b8 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+html.dark .start-menu-subitem:hover .start-submenu-icon {
+    background: transparent !important;
+    color: #fb923c !important;
+    border-color: transparent !important;
+}
+html.dark .start-menu-subitem.active .start-submenu-icon {
+    background: transparent !important;
+    color: #fb923c !important;
+    border-color: transparent !important;
+}
+
+/* Common Modals Dark Overrides (OmniSearch, About, Calculator) */
+html.dark #omni-search-content,
+html.dark .about-dialog-card,
+html.dark #calculator-modal .relative > div {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #omni-search-content .border-b,
+html.dark #omni-search-content .border-t,
+html.dark .about-dialog-card .border-b,
+html.dark .about-dialog-card .border-t {
+    border-color: #1e293b !important;
+}
+
+html.dark #omni-search-content .bg-slate-50,
+html.dark .about-dialog-card .bg-slate-50\/70,
+html.dark .about-dialog-card .bg-slate-50 {
+    background-color: #1e293b !important;
+}
+
+html.dark #omni-search-input {
+    color: #f8fafc !important;
+}
+
+html.dark #omni-search-input::placeholder {
+    color: #64748b !important;
+}
+
+html.dark kbd {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
+}
+
+/* Login Page Dark Overrides */
+html.dark #login-page {
+    background-color: #0b0f19 !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #login-page .bg-white {
+    background-color: #0f172a !important;
+}
+
+html.dark #login-page input {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #login-page label {
+    color: #cbd5e1 !important;
+}
+
+/* ===== Dark Mode Complete Table & Grid Overrides ===== */
+html.dark .table-wrapper,
+html.dark .overflow-x-auto:has(> table.data-table) {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+}
+
+html.dark table.data-table {
+    background-color: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark .data-table thead th {
+    background-color: #1e293b !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #334155 !important;
+    border-right-color: #334155 !important;
+}
+
+html.dark .data-table thead tr {
+    background-color: #1e293b !important;
+}
+
+html.dark .data-table thead th:hover,
+html.dark .data-table thead th.dt-th-sorted {
+    background-color: #283548 !important;
+    color: #f8fafc !important;
+}
+
+html.dark .data-table tbody td {
+    color: #e2e8f0 !important;
+    border-bottom-color: #1e293b !important;
+    background-color: transparent !important;
+}
+
+html.dark .data-table tbody tr:hover td {
+    background-color: rgba(30, 41, 59, 0.7) !important;
+}
+
+/* Fix Zebra mode in Dark Mode */
+html.dark body.table-grid-zebra .data-table tbody tr:nth-child(even),
+html.dark body[data-table-grid="zebra"] .data-table tbody tr:nth-child(even),
+html.dark .preview-table-wrap.table-grid-zebra table tbody tr:nth-child(even) {
+    background-color: rgba(30, 41, 59, 0.45) !important;
+}
+
+html.dark body.table-grid-zebra .data-table tbody tr:nth-child(odd),
+html.dark body[data-table-grid="zebra"] .data-table tbody tr:nth-child(odd),
+html.dark .preview-table-wrap.table-grid-zebra table tbody tr:nth-child(odd) {
+    background-color: #0f172a !important;
+}
+
+html.dark body.table-grid-zebra .data-table tbody tr:hover td,
+html.dark body[data-table-grid="zebra"] .data-table tbody tr:hover td,
+html.dark body.table-grid-zebra .data-table tbody tr:hover,
+html.dark body[data-table-grid="zebra"] .data-table tbody tr:hover {
+    background-color: rgba(51, 65, 85, 0.6) !important;
+}
+
+/* Fix Bordered mode in Dark Mode */
+html.dark body.table-grid-bordered .data-table,
+html.dark body[data-table-grid="bordered"] .data-table,
+html.dark .preview-table-wrap.table-grid-bordered table {
+    border-color: #334155 !important;
+}
+
+html.dark body.table-grid-bordered .data-table thead th,
+html.dark body[data-table-grid="bordered"] .data-table thead th,
+html.dark .preview-table-wrap.table-grid-bordered table thead th {
+    border-color: #334155 !important;
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark body.table-grid-bordered .data-table tbody td,
+html.dark body[data-table-grid="bordered"] .data-table tbody td,
+html.dark .preview-table-wrap.table-grid-bordered table tbody td {
+    border-color: #1e293b !important;
+}
+
+html.dark body.table-grid-bordered .data-table tbody tr:hover td,
+html.dark body[data-table-grid="bordered"] .data-table tbody tr:hover td {
+    background-color: rgba(51, 65, 85, 0.6) !important;
+}
+
+/* Fix Minimal mode in Dark Mode */
+html.dark body.table-grid-minimal .data-table thead th,
+html.dark body[data-table-grid="minimal"] .data-table thead th {
+    border-bottom-color: #334155 !important;
+    background-color: transparent !important;
+    color: #94a3b8 !important;
+}
+
+html.dark body.table-grid-minimal .data-table tbody td,
+html.dark body[data-table-grid="minimal"] .data-table tbody td {
+    border-bottom-color: #1e293b !important;
+}
+
+/* Table Footer in Dark Mode */
+html.dark .data-table tfoot tr,
+html.dark .data-table tfoot td,
+html.dark .data-table tfoot th {
+    background-color: rgba(30, 41, 59, 0.7) !important;
+    color: #f1f5f9 !important;
+    border-top: 1px solid #334155 !important;
+}
+
+/* Sticky columns in Dark Mode (e.g. laporan-proyek) */
+html.dark .data-table td.sticky {
+    background-color: #0f172a !important;
+}
+html.dark .data-table thead th.sticky {
+    background-color: #1e293b !important;
+}
+html.dark .data-table tbody tr:hover td.sticky {
+    background-color: #1e293b !important;
+}
+
+/* Table Toolbar & Popover in Dark Mode */
+html.dark .dt-search-input {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+html.dark .dt-count-badge {
+    background-color: #1e293b !important;
+    color: #94a3b8 !important;
+}
+html.dark .dt-tool-btn {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+html.dark .dt-tool-btn:hover {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+html.dark .dt-col-popover {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+}
+html.dark .dt-popover-head {
+    background-color: #1e293b !important;
+    border-bottom-color: #334155 !important;
+}
+html.dark .dt-popover-item:hover {
+    background-color: #1e293b !important;
+}
+html.dark .preview-table-wrap {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+}
+
+/* Drawer, Modal & Alert Dark Mode Overrides */
+html.dark #drawer-panel {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #drawer-header,
+html.dark #drawer-footer {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #drawer-header h3 {
+    color: #f8fafc !important;
+}
+
+html.dark #drawer-content {
+    background-color: #0b0f19 !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #drawer-content .bg-slate-50,
+html.dark #drawer-content .bg-white {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #drawer-content .border-slate-100,
+html.dark #drawer-content .border-slate-200 {
+    border-color: #1e293b !important;
+}
+
+html.dark #drawer-content pre {
+    background-color: #0f172a !important;
+    border: 1px solid #1e293b;
+    color: #cbd5e1 !important;
+}
+
+html.dark #modal-content,
+html.dark .modal-card {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+    color: #f1f5f9 !important;
+}
+
+html.dark #modal-content .bg-slate-50,
+html.dark #modal-content .bg-white {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+}
+
+html.dark #modal-content .border-slate-100,
+html.dark #modal-content .border-slate-200 {
+    border-color: #1e293b !important;
+}
+
+html.dark #modal-content h3,
+html.dark #modal-content h4 {
+    color: #f8fafc !important;
+}
+
+html.dark #modal-content input:not([type="checkbox"]):not([type="radio"]),
+html.dark #modal-content select,
+html.dark #modal-content textarea {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+/* SweetAlert2 Dark Mode Overrides */
+html.dark .swal2-popup {
+    background: #0f172a !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #1e293b !important;
+}
+
+html.dark .swal2-title,
+html.dark .swal2-html-container {
+    color: #f1f5f9 !important;
+}
+
+/* Dark Mode Scrollbars */
+html.dark ::-webkit-scrollbar-thumb {
+    background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+
+/* ============================================================
+   CRUDWorks ERP — Invoice Engine & Custom Additions
+   ============================================================ */
+
+/* Printable Invoice A4 Layout */
+.invoice-paper {
+    background: #ffffff;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2.5rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    #sidebar,
+    #windows-taskbar,
+    header,
+    footer,
+    #page-breadcrumb-bar,
+    .no-print,
+    .btn-action-print {
+        display: none !important;
+    }
+
+    #app-layout {
+        display: block !important;
+        min-height: auto !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    #app-content {
+        padding: 0 !important;
+    }
+
+    .invoice-paper,
+    .printable-invoice {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+}
+
+/* Universal ERP Table Status Badge System (Taste-Skill & Impeccable) */
+.badge-status,
+.status-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.35rem !important; /* 5.6px */
+    padding: 0.2rem 0.65rem !important; /* 3.2px 10.4px */
+    border-radius: 9999px !important;
+    font-size: 0.6875rem !important; /* 11px */
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    transition: all 0.15s ease-in-out !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
+    user-select: none !important;
+}
+
+.badge-status .status-dot,
+.status-pill .status-dot {
+    width: 0.375rem !important; /* 6px */
+    height: 0.375rem !important;
+    border-radius: 9999px !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+}
+
+/* 1. Success / Lunas / Aktif / Disetujui / Selesai / Deployed / Terverifikasi */
+.badge-status-success,
+.badge-status.is-success,
+.badge-status-paid {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+.badge-status-success .status-dot,
+.badge-status.is-success .status-dot,
+.badge-status-paid .status-dot {
+    background-color: #10b981 !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
+}
+.dark .badge-status-success,
+.dark .badge-status.is-success,
+.dark .badge-status-paid {
+    background-color: rgba(6, 78, 59, 0.35) !important;
+    color: #6ee7b7 !important;
+    border-color: rgba(5, 150, 105, 0.45) !important;
+}
+
+/* 2. Warning / Sebagian / Prospek / Perencanaan / Pending / Kadaluarsa */
+.badge-status-warning,
+.badge-status.is-warning,
+.badge-status-partial {
+    background-color: #fffbeb !important;
+    color: #b45309 !important;
+    border-color: #fde68a !important;
+}
+.badge-status-warning .status-dot,
+.badge-status.is-warning .status-dot,
+.badge-status-partial .status-dot {
+    background-color: #f59e0b !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25) !important;
+}
+.dark .badge-status-warning,
+.dark .badge-status.is-warning,
+.dark .badge-status-partial {
+    background-color: rgba(120, 53, 15, 0.35) !important;
+    color: #fcd34d !important;
+    border-color: rgba(217, 119, 6, 0.45) !important;
+}
+
+/* 3. Danger / Jatuh Tempo / Gagal / Ditolak / Dibatalkan */
+.badge-status-danger,
+.badge-status.is-danger,
+.badge-status-overdue,
+.badge-status-unpaid {
+    background-color: #fff1f2 !important;
+    color: #be123c !important;
+    border-color: #fecdd3 !important;
+}
+.badge-status-danger .status-dot,
+.badge-status.is-danger .status-dot,
+.badge-status-overdue .status-dot,
+.badge-status-unpaid .status-dot {
+    background-color: #f43f5e !important;
+    box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+}
+.dark .badge-status-danger,
+.dark .badge-status.is-danger,
+.dark .badge-status-overdue,
+.dark .badge-status-unpaid {
+    background-color: rgba(136, 19, 55, 0.35) !important;
+    color: #fda4af !important;
+    border-color: rgba(225, 29, 72, 0.45) !important;
+}
+
+/* 4. Info / Primary / Belum Bayar / Maintenance / Ditagihkan / Deploying */
+.badge-status-info,
+.badge-status.is-info,
+.badge-status-primary {
+    background-color: #eef2ff !important;
+    color: #4338ca !important;
+    border-color: #c7d2fe !important;
+}
+.badge-status-info .status-dot,
+.badge-status.is-info .status-dot,
+.badge-status-primary .status-dot {
+    background-color: #6366f1 !important;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25) !important;
+}
+.dark .badge-status-info,
+.dark .badge-status.is-info,
+.dark .badge-status-primary {
+    background-color: rgba(49, 46, 129, 0.35) !important;
+    color: #a5b4fc !important;
+    border-color: rgba(79, 70, 229, 0.45) !important;
+}
+
+/* 5. Neutral / Draf / Nonaktif / Selesai / Idle */
+.badge-status-neutral,
+.badge-status.is-neutral,
+.badge-status-draft,
+.badge-status-cancelled {
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    border-color: #e2e8f0 !important;
+}
+.badge-status-neutral .status-dot,
+.badge-status.is-neutral .status-dot,
+.badge-status-draft .status-dot,
+.badge-status-cancelled .status-dot {
+    background-color: #94a3b8 !important;
+    box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.25) !important;
+}
+.dark .badge-status-neutral,
+.dark .badge-status.is-neutral,
+.dark .badge-status-draft,
+.dark .badge-status-cancelled {
+    background-color: rgba(30, 41, 59, 0.55) !important;
+    color: #cbd5e1 !important;
+    border-color: rgba(71, 85, 105, 0.55) !important;
+}
+
+/* Topbar Action Badges: Opaque, crisp ring cutout so icon underneath never bleeds through */
+#topbar-daily-brief-btn,
+#topbar-notif-btn,
+#topbar-notif-wrapper {
+    position: relative !important;
+    overflow: visible !important;
+}
+
+#topbar-daily-brief-badge,
+#topbar-notif-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+    z-index: 30;
+    opacity: 1 !important;
+    pointer-events: none;
+    user-select: none;
+}
+
+#topbar-daily-brief-badge {
+    background-color: #f59e0b !important;
+    border: 2px solid #ffffff !important;
+}
+
+#topbar-notif-badge {
+    background-color: #e11d48 !important;
+    border: 2px solid #ffffff !important;
+}
+
+.dark #topbar-daily-brief-badge {
+    background-color: #f59e0b !important;
+    border: 2px solid #0f172a !important;
+}
+
+.dark #topbar-notif-badge {
+    background-color: #e11d48 !important;
+    border: 2px solid #0f172a !important;
+}
+
+#topbar-daily-brief-badge.hidden,
+#topbar-notif-badge.hidden {
+    display: none !important;
+}
+

@@ -32,6 +32,50 @@ function calculateNextRenewalDate($currentEndDate, $siklus) {
     return $date->format('Y-m-d');
 }
 
+// 1. GET: Peta Dampak Infrastruktur & Klien (Dependency & Blast-Radius Map)
+if ($method === 'GET' && $id === 'dependency-map') {
+    checkPermission('asset.view');
+
+    $assets = $db->fetchAll(
+        "SELECT a.id, a.nama_aset, a.kategori, a.provider, a.identifier, a.region, a.status,
+                a.tanggal_berakhir, a.biaya_idr, a.siklus, a.project_id,
+                p.kode_project, p.nama_project, p.app_url, p.last_deploy_status,
+                c.id AS client_id, c.nama_perusahaan AS client_nama, c.telepon AS client_telepon, c.email AS client_email
+         FROM company_assets a
+         LEFT JOIN projects p ON a.project_id = p.id
+         LEFT JOIN clients c ON p.client_id = c.id
+         ORDER BY FIELD(a.status, 'kadaluwarsa', 'segera_kadaluwarsa', 'aktif', 'ditangguhkan', 'dihentikan'), a.id DESC"
+    );
+
+    $domains = $db->fetchAll(
+        "SELECT m.id, m.nama_aset, m.jenis, m.domain_name, m.ip_address, m.uptime_status,
+                m.http_status_code, m.ssl_days_left, m.status, m.tanggal_berakhir,
+                m.client_id, m.project_id,
+                c.nama_perusahaan AS client_nama, c.telepon AS client_telepon,
+                p.nama_project
+         FROM maintenance_sla m
+         LEFT JOIN clients c ON m.client_id = c.id
+         LEFT JOIN projects p ON m.project_id = p.id
+         WHERE m.status != 'dihentikan'
+         ORDER BY FIELD(m.uptime_status, 'down', 'warning', 'unknown', 'online'), m.id DESC"
+    );
+
+    $projects = $db->fetchAll(
+        "SELECT p.id, p.kode_project, p.nama_project, p.app_url, p.last_deploy_status, p.status,
+                c.id AS client_id, c.nama_perusahaan AS client_nama, c.telepon AS client_telepon
+         FROM projects p
+         LEFT JOIN clients c ON p.client_id = c.id
+         WHERE p.status IN ('perencanaan', 'aktif', 'maintenance')
+         ORDER BY p.id DESC"
+    );
+
+    successResponse([
+        'assets' => $assets,
+        'domains' => $domains,
+        'projects' => $projects,
+    ]);
+}
+
 // 1. GET: Ambil Daftar Aset atau Detail Single
 if ($method === 'GET') {
     checkPermission(['asset.view', 'maintenance.view', 'settings.edit']);

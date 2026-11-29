@@ -5,7 +5,7 @@ authCheck();
 checkPermission('report.view');
 $db = Database::getInstance();
 
-$reportRespond = initReportCache('report', (string)$id, $params, ['start_date', 'end_date', 'tahun', 'client_id']);
+$reportRespond = initReportCache('report', (string)$id, $params, ['start_date', 'end_date', 'tahun', 'client_id', 'month']);
 
 switch ($id) {
     case 'aging':
@@ -509,6 +509,116 @@ switch ($id) {
                 'hari_90' => round((float)($projRow['masuk_90'] ?? 0) + $monthlyRecurring, 2),
                 'estimasi_recurring_bulanan' => round($monthlyRecurring, 2)
             ]
+        ]);
+        break;
+
+    case 'board-pack':
+        $month = trim((string)($params['month'] ?? date('Y-m')));
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
+        $startDate = $month . '-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+
+        $invSum = $db->fetch(
+            "SELECT COUNT(*) AS jumlah_faktur,
+                    COALESCE(SUM(total_tagihan), 0) AS total_omzet,
+                    COALESCE(SUM(sisa_tagihan), 0) AS piutang_bulan_ini
+             FROM invoices
+             WHERE status != 'batal' AND tanggal_invoice BETWEEN ? AND ?",
+            [$startDate, $endDate]
+        ) ?: [];
+
+        $paySum = $db->fetch(
+            "SELECT COUNT(*) AS jumlah_pembayaran, COALESCE(SUM(jumlah_bayar), 0) AS total_kas_masuk
+             FROM payments
+             WHERE tanggal_bayar BETWEEN ? AND ?",
+            [$startDate, $endDate]
+        ) ?: [];
+
+        $expSum = $db->fetch(
+            "SELECT COUNT(*) AS jumlah_beban, COALESCE(SUM(jumlah), 0) AS total_beban
+             FROM expenses
+             WHERE status != 'dibatalkan' AND tanggal BETWEEN ? AND ?",
+            [$startDate, $endDate]
+        ) ?: [];
+
+        $piutangAll = (float)($db->fetch(
+            "SELECT COALESCE(SUM(sisa_tagihan), 0) AS total
+             FROM invoices
+             WHERE status IN ('dikirim', 'sebagian', 'jatuh_tempo') AND sisa_tagihan > 0"
+        )['total'] ?? 0);
+
+        $agingRows = $db->fetchAll(
+            "SELECT c.nama_perusahaan,
+                    COUNT(i.id) AS jml_faktur,
+                    COALESCE(SUM(i.sisa_tagihan), 0) AS total_piutang,
+                    MAX(GREATEST(0, DATEDIFF(CURDATE(), i.tanggal_jatuh_tempo))) AS max_hari_telat
+             FROM invoices i
+             JOIN clients c ON i.client_id = c.id
+             WHERE i.status IN ('dikirim', 'sebagian', 'jatuh_tempo') AND i.sisa_tagihan > 0
+             GROUP BY c.id, c.nama_perusahaan
+             ORDER BY total_piutang DESC
+             LIMIT 10"
+        );
+
+        $projectRows = $db->fetchAll(
+            "SELECT p.kode_project, p.nama_project, p.status, p.nilai_project, p.last_deploy_status,
+                    c.nama_perusahaan
+             FROM projects p
+             LEFT JOIN clients c ON p.client_id = c.id
+             WHERE p.status IN ('aktif', 'maintenance', 'selesai')
+             ORDER BY FIELD(p.status, 'aktif', 'maintenance', 'selesai'), p.id DESC
+             LIMIT 15"
+        );
+
+        $ticketStats = $db->fetch(
+            "SELECT COUNT(*) AS total_tiket,
+                    SUM(CASE WHEN status IN ('selesai', 'ditutup') THEN 1 ELSE 0 END) AS tiket_selesai,
+                    SUM(CASE WHEN status IN ('terbuka', 'diproses', 'menunggu_klien') THEN 1 ELSE 0 END) AS tiket_terbuka
+             FROM client_tickets
+             WHERE DATE(created_at) BETWEEN ? AND ?",
+            [$startDate, $endDate]
+        ) ?: [];
+
+        $slaIssues = $db->fetchAll(
+            "SELECT m.nama_aset, m.domain_name, m.uptime_status, m.ssl_days_left, c.nama_perusahaan
+             FROM maintenance_sla m
+             LEFT JOIN clients c ON m.client_id = c.id
+             WHERE m.status IN ('aktif', 'segera_kadaluwarsa')
+               AND (m.uptime_status = 'down' OR (m.ssl_days_left IS NOT NULL AND m.ssl_days_left <= 14))
+             LIMIT 15"
+        );
+
+        $secOpen = 0;
+        try {
+            $secOpen = (int)($db->fetch("SELECT COUNT(*) AS cnt FROM security_error_logs WHERE is_resolved = 0")['cnt'] ?? 0);
+        } catch (\Throwable $e) {
+        }
+
+        $omzet = (float)($invSum['total_omzet'] ?? 0);
+        $kasMasuk = (float)($paySum['total_kas_masuk'] ?? 0);
+        $beban = (float)($expSum['total_beban'] ?? 0);
+
+        $reportRespond([
+            'month' => $month,
+            'period_start' => $startDate,
+            'period_end' => $endDate,
+            'summary' => [
+                'omzet_penjualan' => $omzet,
+                'kas_masuk' => $kasMasuk,
+                'beban_operasional' => $beban,
+                'surplus_kas_operasional' => round($kasMasuk - $beban, 2),
+                'total_piutang_aktif' => $piutangAll,
+                'jumlah_faktur' => (int)($invSum['jumlah_faktur'] ?? 0),
+                'tiket_masuk' => (int)($ticketStats['total_tiket'] ?? 0),
+                'tiket_selesai' => (int)($ticketStats['tiket_selesai'] ?? 0),
+                'tiket_terbuka' => (int)($ticketStats['tiket_terbuka'] ?? 0),
+                'security_open' => $secOpen,
+            ],
+            'aging' => $agingRows,
+            'projects' => $projectRows,
+            'sla_issues' => $slaIssues,
         ]);
         break;
 

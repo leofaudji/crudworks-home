@@ -118,6 +118,13 @@
                 "icon": "ri-cloud-line",
                 "url": "#/company-assets",
                 "perm": "asset.view"
+            },
+            {
+                "id": 39,
+                "nama": "Peta Dampak Infrastruktur",
+                "icon": "ri-mind-map",
+                "url": "#/infra-map",
+                "perm": "asset.view"
             }
         ]
     },
@@ -178,6 +185,13 @@
                 "nama": "Laporan Finansial",
                 "icon": "ri-pie-chart-2-line",
                 "url": "#/reports",
+                "perm": "report.view"
+            },
+            {
+                "id": 40,
+                "nama": "Board Pack Direksi",
+                "icon": "ri-file-shield-line",
+                "url": "#/board-pack",
                 "perm": "report.view"
             },
             {

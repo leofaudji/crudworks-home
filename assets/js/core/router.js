@@ -47,6 +47,8 @@ export const ROUTE_META = {
     'audit':      { file: 'audit',      title: 'Jejak Audit',           subtitle: 'Log aktivitas dan rekam jejak transaksi' },
     'security-logs': { file: 'security-logs', title: 'Log Keamanan & Error', subtitle: 'Pemantauan error aplikasi, brute force, dan pelanggaran keamanan' },
     'ops-monitor':   { file: 'ops-monitor',   title: 'Monitor Operasional',  subtitle: 'Kesehatan server, sesi aktif, watchdog SSL, outbox gagal & integritas keuangan' },
+    'infra-map':     { file: 'infra-map',     title: 'Peta Dampak Infrastruktur', subtitle: 'Analisis ketergantungan server, domain SLA, proyek & klien terdampak' },
+    'board-pack':    { file: 'board-pack',    title: 'Paket Laporan Direksi', subtitle: 'Ringkasan eksekutif bulanan siap cetak PDF untuk manajemen' },
     'email-logs': { file: 'email-logs', title: 'Riwayat Pengiriman Email', subtitle: 'Log pengiriman email faktur, penawaran, dan uji coba SMTP' },
     'backup':     { file: 'backup',     title: 'Cadangan & Pemulihan',  subtitle: 'Arsip pencadangan database MySQL, unduh berkas SQL & pemulihan data' },
     'changelog':  { file: 'changelog',  title: 'Catatan Rilis',         subtitle: 'Riwayat versi dan pembaruan sistem' }

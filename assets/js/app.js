@@ -890,15 +890,21 @@ const App = {
     tableActionBtnHtml
 };
 
-// Expose globally for HTML onclick handlers & page modules
-window.App = App;
-
-// Boot SPA
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => App.init());
-} else {
-    App.init();
+// Expose globally for HTML onclick handlers & page modules (guard against duplicate unversioned module import)
+const _AppInstance = window.App || App;
+if (!window.App) {
+    window.App = _AppInstance;
 }
 
-export { App };
-export default App;
+// Boot SPA once
+if (!window.__cwAppBooted) {
+    window.__cwAppBooted = true;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => _AppInstance.init());
+    } else {
+        _AppInstance.init();
+    }
+}
+
+export { _AppInstance as App };
+export default _AppInstance;

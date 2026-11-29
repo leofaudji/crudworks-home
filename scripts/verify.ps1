@@ -109,7 +109,7 @@ Write-Host "`n== 6. Audit Keamanan Tingkat Lanjut ==" -ForegroundColor Cyan
 $advFailed = 0
 
 # 6a. Proteksi File Sensitif di .htaccess
-$sensitivePatterns = @('.env', 'database\.sql', 'backups', 'scratch')
+$sensitivePatterns = @('.env', 'database\.sql', 'backups', 'scratch', 'migrations')
 $missingHtRules = @()
 foreach ($pat in $sensitivePatterns) {
     if (-not $rootHt.Contains($pat)) { $missingHtRules += $pat }

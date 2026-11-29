@@ -4,7 +4,7 @@ DirectoryIndex index.php index.html
     RewriteEngine On
 
     # Block direct web access to internal documentation, migrations, backups, and sensitive files
-    RewriteRule ^(docs|scratch|backups|storage|scripts|\.git)(/.*)?$ - [F,L]
+    RewriteRule ^(docs|scratch|migrations|backups|storage|scripts|\.git)(/.*)?$ - [F,L]
     RewriteRule ^\.env - [F,L]
     RewriteRule ^(database\.sql|AGENTS\.md|composer\.(json|lock))$ - [F,L]
     RewriteRule \.(sql|log|ini|bak|sh|ps1)$ - [F,L]

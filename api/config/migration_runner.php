@@ -2,17 +2,20 @@
 declare(strict_types=1);
 
 /**
- * Jalankan file migrasi SQL di folder /scratch satu kali saja saat aplikasi di-refresh.
+ * Jalankan file migrasi SQL di folder /migrations satu kali saja saat aplikasi di-refresh.
  * File yang sudah dieksekusi dicatat pada tabel `schema_migrations`.
  */
 function runScratchMigrations(): array
 {
-    $scratchDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'scratch';
-    if (!is_dir($scratchDir)) {
+    $migrationDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'migrations';
+    if (!is_dir($migrationDir)) {
+        $migrationDir = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'scratch';
+    }
+    if (!is_dir($migrationDir)) {
         return [];
     }
 
-    $files = glob($scratchDir . DIRECTORY_SEPARATOR . '*.sql') ?: [];
+    $files = glob($migrationDir . DIRECTORY_SEPARATOR . '*.sql') ?: [];
     if (empty($files)) {
         return [];
     }

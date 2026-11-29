@@ -5,12 +5,12 @@ import { api, apiClient, cachedApi, clearApiCache } from './core/api.js';
 import { AuthState, checkSession, hasPerm, login as authLogin, logout as authLogout, setCsrfToken, setUserSession } from './core/auth.js';
 import { enhanceDataTables, initDataTableObserver, refreshDataTables } from './core/datatable.js';
 import { enhanceCurrencyInputs, initCurrencyObserver } from './core/currency.js';
-import { enhanceDateInputs, initDatePickerObserver } from './core/datepicker.js';
 import { enhanceSelects, initSelectObserver } from './core/select.js';
-import { Router } from './core/router.js';
 import { profileModalMethods } from './core/profile-modal.js';
 const APP_VERSION = (typeof window !== 'undefined' && window.APP_VERSION && !window.APP_VERSION.includes('{{')) ? window.APP_VERSION : '1.1.0';
 const APP_CACHE_BUST = (typeof window !== 'undefined' && window.APP_CACHE_BUST && !window.APP_CACHE_BUST.includes('{{')) ? window.APP_CACHE_BUST : APP_VERSION;
+const { enhanceDateInputs, initDatePickerObserver } = await import(`./core/datepicker.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+const { Router } = await import(`./core/router.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const { NavigationManager } = await import(`./core/navigation.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const {
     btnLoading,

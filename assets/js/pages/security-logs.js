@@ -1,5 +1,5 @@
 // assets/js/pages/security-logs.js — Menu Log Keamanan & Error Aplikasi
-import { App } from '../app.js';
+const App = window.App;
 
 let state = { page: 1, perPage: 15, kategori: '', tingkat: '', resolved: '', search: '' };
 let cachedRows = [];

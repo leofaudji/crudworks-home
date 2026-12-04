@@ -1,5 +1,5 @@
 // assets/js/core/email-sender.js — Dialog & Helper Terpadu Kirim Email (dengan CC & Lampiran PDF)
-import { App } from '../app.js';
+const App = window.App;
 
 export async function blobToBase64(blob) {
     if (!blob) return '';

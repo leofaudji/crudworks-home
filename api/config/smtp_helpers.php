@@ -31,11 +31,30 @@ function _smtpRead($fp): string
 }
 
 /**
+ * Tulis seluruh payload ke stream socket SMTP/TLS secara bertahap agar lampiran besar tidak terpotong.
+ */
+function _smtpWriteAll($fp, string $data): bool
+{
+    $total = strlen($data);
+    $written = 0;
+    while ($written < $total) {
+        $n = @fwrite($fp, substr($data, $written, 16384));
+        if ($n === false || $n === 0) {
+            return false;
+        }
+        $written += $n;
+    }
+    return true;
+}
+
+/**
  * Kirim perintah SMTP dan pastikan kode balasan diawali salah satu kode yang diharapkan.
  */
 function _smtpCmd($fp, string $cmd, array $expectCodes): array
 {
-    fwrite($fp, $cmd . "\r\n");
+    if (!_smtpWriteAll($fp, $cmd . "\r\n")) {
+        return [false, 0, 'Gagal menulis data ke koneksi SMTP'];
+    }
     $resp = _smtpRead($fp);
     $code = (int)substr(trim($resp), 0, 3);
     return [in_array($code, $expectCodes, true), $code, trim($resp)];
@@ -163,7 +182,7 @@ function sendErpEmail(string $toEmail, string $toName, string $subject, string $
         return ['success' => false, 'message' => $err];
     }
 
-    $ehloHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $ehloHost = preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost')) ?: 'localhost';
     [$ok, $code, $resp] = _smtpCmd($fp, "EHLO {$ehloHost}", [250]);
     if (!$ok) {
         fclose($fp);

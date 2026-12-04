@@ -4,6 +4,22 @@ Daftar pembaruan fitur, peningkatan kenyamanan, dan perbaikan sistem **CRUDWorks
 
 ---
 
+## [1.8.21] - 2026-12-04
+
+### Ditambahkan (Added)
+
+- **Kirim Email Massal (*Bulk Email*) di Faktur, Kuitansi, SPH & SPK**: Kini tersedia kotak centang pilih baris dan tombol **Kirim Email Massal** untuk mengirim banyak faktur, kuitansi pembayaran, surat penawaran, maupun kontrak/SPK sekaligus ke masing-masing klien beserta lampiran PDF dan opsi CC.
+- **Peta Dampak Infrastruktur & Klien**: Menu baru di bawah **Operasional & Infrastruktur** untuk melihat keterhubungan server/cloud, domain SLA, proyek, dan klien yang terdampak saat ada pemeliharaan, lengkap dengan tombol **Info WA** cepat.
+- **Paket Laporan Direksi Bulanan (*Board Pack PDF*)**: Menu baru di bawah **Laporan & Analisis** untuk merangkum omzet, kas masuk, beban operasional, piutang berjalan, portofolio proyek, dan status SLA/keamanan ke dalam 1 dokumen PDF siap cetak.
+- **Skor Kesehatan Pelanggan & Mode Privasi Nominal**: Menampilkan skor kesehatan klien pada daftar **Pelanggan & Prospek**, serta tombol ikon mata di header untuk menyamarkan angka nominal keuangan saat presentasi atau *screen-share*.
+
+### Disempurnakan (Improved)
+
+- **Keandalan Pengiriman Email & Modal CC**: Memperkuat pengiriman lampiran PDF berukuran besar melalui SMTP, memastikan dialog CC Email selalu tampil di semua tombol kirim email, serta menyempurnakan pembaruan cache Service Worker di server produksi.
+- **Keseragaman Pemilih Bulan & Jam serta Penguatan Keamanan**: Menyeragamkan komponen pemilih bulan dan jam di seluruh aplikasi, memisahkan *stylesheet* agar lebih ringan, serta menambah proteksi SSRF, keamanan cookie sesi, dan keamanan ekspor CSV.
+
+---
+
 ## [1.8.20] - 2026-11-28
 
 ### Ditambahkan (Added)

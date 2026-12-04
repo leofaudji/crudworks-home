@@ -639,7 +639,7 @@ const App = {
             refreshing = true;
             window.location.reload();
         });
-        window.addEventListener('load', () => {
+        const registerSw = () => {
             navigator.serviceWorker.register(`${apiClient.ROOT_BASE}sw.js`, { updateViaCache: 'none' }).then((reg) => {
                 if (reg.waiting && navigator.serviceWorker.controller) {
                     reg.waiting.postMessage('SKIP_WAITING');
@@ -656,7 +656,12 @@ const App = {
                     }
                 });
             }).catch(() => {});
-        });
+        };
+        if (document.readyState === 'complete') {
+            registerSw();
+        } else {
+            window.addEventListener('load', registerSw);
+        }
     },
 
     _initPwaInstall() {

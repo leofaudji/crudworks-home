@@ -1,5 +1,5 @@
 // CRUDWorks ERP — Service Worker
-const CACHE_NAME = 'crudworks-erp-v1.8.119';
+const CACHE_NAME = 'crudworks-erp-v1.8.120';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
         || url.pathname.endsWith('.css')
     ) {
         event.respondWith(
-            fetch(event.request).then((networkResponse) => {
+            fetch(event.request, { cache: 'no-cache' }).then((networkResponse) => {
                 if (networkResponse && networkResponse.status === 200) {
                     const responseToCache = networkResponse.clone();
                     caches.open(CACHE_NAME).then((cache) => {

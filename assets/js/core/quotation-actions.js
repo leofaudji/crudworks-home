@@ -70,8 +70,7 @@ window.sendQuotationWA = async (id) => {
 window.sendQuotationEmail = async (id) => {
     const detailRes = await App.api(`quotations/${id}`);
     const quoData = detailRes?.success ? detailRes.data : null;
-    const { promptSendEmail } = await import('../core/email-sender.js');
-    await promptSendEmail({
+    await App.promptSendEmail({
         title: `Kirim Penawaran ${quoData?.nomor_penawaran || ''} via Email?`,
         text: 'Surat penawaran PDF beserta tautan E-Sign akan dikirimkan ke email klien via SMTP.',
         defaultCc: quoData?.client_cc_email || '',

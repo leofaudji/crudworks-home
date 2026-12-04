@@ -605,7 +605,7 @@ async function loadPayments() {
     }
 
     tbody.innerHTML = payments.map(p => `
-        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+        <tr data-bulk-id="${p.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
             <td class="py-4 px-6 font-mono font-bold text-slate-900 dark:text-white">
                 ${p.nomor_pembayaran}
             </td>
@@ -645,6 +645,28 @@ async function loadPayments() {
     if (paginationEl) {
         App.renderPagination(paginationEl, pagination, (p) => { state.page = p; loadPayments(); }, 'transaksi');
     }
+
+    App.attachBulkEmail({
+        tableEl: tbody.closest('table'),
+        itemLabel: 'kuitansi',
+        onSend: async (payId, cc) => {
+            const dRes = await App.api(`payments/${payId}`, { silent: true });
+            const pData = dRes?.success ? dRes.data : null;
+            if (!pData) return false;
+            const payload = {};
+            if (cc) payload.cc_email = cc;
+            if (typeof App.generatePaymentReceiptPdf === 'function') {
+                const pdfRes = await App.generatePaymentReceiptPdf(pData, 'bloburl');
+                if (pdfRes?.blob) {
+                    payload.pdf_base64 = await App.blobToBase64(pdfRes.blob);
+                    payload.pdf_filename = pdfRes.filename;
+                    if (pdfRes.blobUrl) URL.revokeObjectURL(pdfRes.blobUrl);
+                }
+            }
+            const r = await App.api(`payments/${payId}/send-email`, { method: 'POST', body: payload, silent: true });
+            return !!r?.success;
+        }
+    });
 }
 
 function openPaymentModal(invoiceId = '', amount = '') {
@@ -748,18 +770,7 @@ window.viewReceipt = async (id) => {
     }
     const sendEmailBtn = document.getElementById('btn-receipt-send-email');
     if (sendEmailBtn) {
-        sendEmailBtn.onclick = async () => {
-            sendEmailBtn.disabled = true;
-            sendEmailBtn.innerHTML = `<i class="ri-loader-4-line animate-spin"></i> Menyiapkan PDF...`;
-            const payload = await buildPaymentReceiptEmailPayload(p);
-            sendEmailBtn.innerHTML = `<i class="ri-loader-4-line animate-spin"></i> Mengirimkan...`;
-            const sRes = await App.api(`payments/${id}/send-email`, { method: 'POST', body: payload });
-            sendEmailBtn.disabled = false;
-            sendEmailBtn.innerHTML = `<i class="ri-mail-send-line"></i> Kirim Email`;
-            if (sRes && sRes.success) {
-                App.toast(sRes.message, 'success');
-            }
-        };
+        sendEmailBtn.onclick = () => window.sendPaymentEmail(id);
     }
 
     cont.innerHTML = `
@@ -837,8 +848,7 @@ async function buildPaymentReceiptEmailPayload(p) {
 window.sendPaymentEmail = async (id) => {
     const detailRes = await App.api(`payments/${id}`);
     const pData = detailRes?.success ? detailRes.data : null;
-    const { promptSendEmail } = await import('../core/email-sender.js');
-    await promptSendEmail({
+    await App.promptSendEmail({
         title: `Kirim Kuitansi ${pData?.nomor_pembayaran || ''} via Email?`,
         text: 'Kuitansi pembayaran PDF akan dikirimkan ke email klien via SMTP.',
         defaultCc: pData?.client_cc_email || '',

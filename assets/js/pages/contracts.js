@@ -150,7 +150,7 @@ function renderContractsTable() {
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                     ${contracts.map((k) => `
-                        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
+                        <tr data-bulk-id="${k.id}" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
                             <td class="py-3.5 px-7 align-middle max-w-[260px]">
                                 <div class="font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${App.escapeHtml(k.nomor_kontrak)}</div>
                                 <div class="font-semibold text-slate-700 dark:text-slate-300 mt-0.5 truncate" title="${App.escapeHtml(k.judul_kontrak)}">${App.escapeHtml(k.judul_kontrak)}</div>
@@ -202,13 +202,33 @@ function renderContractsTable() {
     wrap.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openContractModal(btn.dataset.edit)));
     wrap.querySelectorAll('[data-send]').forEach((btn) => btn.addEventListener('click', () => sendContract(btn.dataset.send)));
     wrap.querySelectorAll('[data-del]').forEach((btn) => btn.addEventListener('click', () => deleteContract(btn.dataset.del)));
+
+    App.attachBulkEmail({
+        tableEl: wrap.querySelector('table'),
+        itemLabel: 'kontrak/SPK',
+        onSend: async (cId, cc) => {
+            const dRes = await App.api(`contracts/${cId}`, { silent: true });
+            const cData = dRes?.success ? dRes.data : null;
+            if (!cData) return false;
+            const payload = {};
+            if (cc) payload.cc_email = cc;
+            const pdfRes = await generateContractPdf(cData, 'bloburl');
+            if (pdfRes?.blob) {
+                payload.pdf_base64 = await App.blobToBase64(pdfRes.blob);
+                payload.pdf_filename = pdfRes.filename;
+                if (pdfRes.blobUrl) URL.revokeObjectURL(pdfRes.blobUrl);
+            }
+            const r = await App.api(`contracts/${cId}/send-email`, { method: 'POST', body: payload, silent: true });
+            return !!r?.success;
+        },
+        onComplete: () => loadContracts()
+    });
 }
 
 async function sendContractEmail(id) {
     const res = await App.api(`contracts/${id}`);
     if (!res?.success || !res.data) return;
-    const { promptSendEmail } = await import('../core/email-sender.js');
-    await promptSendEmail({
+    await App.promptSendEmail({
         title: `Kirim SPK ${res.data.nomor_kontrak || ''} via Email?`,
         text: 'Dokumen PDF Kontrak / SPK Digital beserta tautan Portal Klien akan dikirimkan via SMTP.',
         defaultCc: res.data.client_cc_email || '',

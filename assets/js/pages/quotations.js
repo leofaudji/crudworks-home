@@ -631,7 +631,7 @@ async function loadQuotations() {
     }
 
     tbody.innerHTML = items.map(q => `
-        <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+        <tr data-bulk-id="${q.id}" class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
             <td class="py-3.5 px-6 align-middle font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
                 ${App.escapeHtml(q.nomor_penawaran)}
                 ${q.converted_invoice_no ? `<div class="text-[10px] text-indigo-600 font-sans">Faktur: <a href="#/invoices" class="hover:underline">${App.escapeHtml(q.converted_invoice_no)}</a></div>` : ''}
@@ -698,6 +698,29 @@ async function loadQuotations() {
             </td>
         </tr>
     `).join('');
+
+    App.attachBulkEmail({
+        tableEl: tbody.closest('table'),
+        itemLabel: 'penawaran',
+        onSend: async (qId, cc) => {
+            const dRes = await App.api(`quotations/${qId}`, { silent: true });
+            const qData = dRes?.success ? dRes.data : null;
+            if (!qData) return false;
+            const payload = {};
+            if (cc) payload.cc_email = cc;
+            if (typeof App.generateQuotationPdf === 'function') {
+                const pdfRes = await App.generateQuotationPdf(qData, 'bloburl');
+                if (pdfRes?.blob) {
+                    payload.pdf_base64 = await App.blobToBase64(pdfRes.blob);
+                    payload.pdf_filename = pdfRes.filename;
+                    if (pdfRes.blobUrl) URL.revokeObjectURL(pdfRes.blobUrl);
+                }
+            }
+            const r = await App.api(`quotations/${qId}/send-email`, { method: 'POST', body: payload, silent: true });
+            return !!r?.success;
+        },
+        onComplete: () => loadQuotations()
+    });
 
     renderPagination(pagination);
 }

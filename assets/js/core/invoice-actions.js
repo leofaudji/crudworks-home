@@ -23,19 +23,7 @@ window.viewInvoiceSheet = async (id) => {
     // Bind send email button
     const sendBtn = document.getElementById('btn-view-send-email');
     if (sendBtn) {
-        sendBtn.onclick = async () => {
-            sendBtn.disabled = true;
-            sendBtn.innerHTML = `<i class="ri-loader-4-line animate-spin"></i> Menyiapkan PDF...`;
-            const payload = await buildInvoiceEmailPayload(inv);
-            sendBtn.innerHTML = `<i class="ri-loader-4-line animate-spin"></i> Mengirimkan...`;
-            const sRes = await App.api(`invoices/${id}/send-email`, { method: 'POST', body: payload });
-            sendBtn.disabled = false;
-            sendBtn.innerHTML = `<i class="ri-mail-send-line text-sm"></i><span>Kirim ke Email Klien</span>`;
-            if (sRes && sRes.success) {
-                App.toast(sRes.message, 'success');
-                getLoadInvoices()();
-            }
-        };
+        sendBtn.onclick = () => window.sendInvoiceEmail(id);
     }
 
     // Bind WA reminder & Public Link
@@ -247,8 +235,7 @@ async function buildInvoiceEmailPayload(inv) {
 window.sendInvoiceEmail = async (id) => {
     const detailRes = await App.api(`invoices/${id}`);
     const invData = detailRes?.success ? detailRes.data : null;
-    const { promptSendEmail } = await import('../core/email-sender.js');
-    await promptSendEmail({
+    await App.promptSendEmail({
         title: `Kirim Faktur ${invData?.nomor_invoice || ''} via Email?`,
         text: 'Faktur tagihan PDF beserta tautan pembayaran online akan dikirimkan ke email klien via SMTP.',
         defaultCc: invData?.client_cc_email || '',

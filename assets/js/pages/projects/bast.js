@@ -312,9 +312,8 @@ export async function deleteBast(projectId, bastId) {
 export async function sendBastEmail(bastId) {
     const res = await App.api(`basts/${bastId}`);
     if (!res || !res.success || !res.data) return;
-    const { promptSendEmail } = await import('../../core/email-sender.js');
     const { generateBastPdf } = await import('../../core/pdf/bast.js');
-    await promptSendEmail({
+    await App.promptSendEmail({
         title: `Kirim BAST ${res.data.nomor_bast || ''} via Email?`,
         text: 'Dokumen PDF Berita Acara Serah Terima beserta tautan Portal Klien akan dikirimkan via SMTP.',
         defaultCc: res.data.client_cc_email || '',

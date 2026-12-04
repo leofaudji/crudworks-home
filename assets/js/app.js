@@ -12,6 +12,7 @@ const APP_CACHE_BUST = (typeof window !== 'undefined' && window.APP_CACHE_BUST &
 const { enhanceDateInputs, initDatePickerObserver } = await import(`./core/datepicker.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const { Router } = await import(`./core/router.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const { NavigationManager } = await import(`./core/navigation.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+const { promptSendEmail, attachBulkEmail, blobToBase64 } = await import(`./core/email-sender.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const {
     btnLoading,
     closeAllAutocompletes,
@@ -142,6 +143,9 @@ const App = {
     prompt: promptAction,
     promptAction,
     terbilang,
+    promptSendEmail,
+    attachBulkEmail,
+    blobToBase64,
     btnLoading,
     exportCsv,
     exportPdf,

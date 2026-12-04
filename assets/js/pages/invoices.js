@@ -445,7 +445,7 @@ async function loadInvoices() {
         const dueTextClass = isOverdue ? 'text-rose-600 font-bold' : 'text-slate-500';
 
         return `
-            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <tr data-bulk-id="${inv.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
                 <td class="py-4 px-6">
                     <div class="font-bold font-mono text-slate-900 dark:text-white">${inv.nomor_invoice}</div>
                     <div class="text-xs text-slate-400">${App.formatDate(inv.tanggal_invoice)}</div>
@@ -510,6 +510,29 @@ async function loadInvoices() {
     }).join('');
 
     App.renderPagination(paginationEl, pagination, (p) => { state.page = p; loadInvoices(); }, 'faktur');
+
+    App.attachBulkEmail({
+        tableEl: tbody.closest('table'),
+        itemLabel: 'faktur',
+        onSend: async (invId, cc) => {
+            const dRes = await App.api(`invoices/${invId}`, { silent: true });
+            const invData = dRes?.success ? dRes.data : null;
+            if (!invData) return false;
+            const payload = {};
+            if (cc) payload.cc_email = cc;
+            if (typeof App.generateInvoicePdf === 'function') {
+                const pdfRes = await App.generateInvoicePdf(invData, 'bloburl');
+                if (pdfRes?.blob) {
+                    payload.pdf_base64 = await App.blobToBase64(pdfRes.blob);
+                    payload.pdf_filename = pdfRes.filename;
+                    if (pdfRes.blobUrl) URL.revokeObjectURL(pdfRes.blobUrl);
+                }
+            }
+            const r = await App.api(`invoices/${invId}/send-email`, { method: 'POST', body: payload, silent: true });
+            return !!r?.success;
+        },
+        onComplete: () => loadInvoices()
+    });
 }
 
 function openInvoiceEditor() {

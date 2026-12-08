@@ -65,6 +65,7 @@ const {
     tableActionBtnHtml,
     terbilang,
     toast,
+    emptyStateHtml,
     togglePrivacyMode,
     initPrivacyMode,
     toggleReportExportMenu,
@@ -143,6 +144,7 @@ const App = {
     prompt: promptAction,
     promptAction,
     terbilang,
+    emptyStateHtml,
     promptSendEmail,
     attachBulkEmail,
     blobToBase64,
@@ -636,6 +638,11 @@ const App = {
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
             if (!hadController || refreshing) return;
+            const hasOpenModal = Boolean(document.querySelector('[id$="-modal"]:not(.hidden), .app-dialog-box'));
+            if (hasOpenModal) {
+                toast('Versi aplikasi terbaru sudah siap. Simpan pekerjaan Anda lalu muat ulang halaman.', 'info', 7000);
+                return;
+            }
             refreshing = true;
             window.location.reload();
         });

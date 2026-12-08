@@ -885,3 +885,33 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     display: none !important;
 }
 
+@media (max-width: 1023px) {
+    html.dark .data-table thead th:last-child {
+        background-color: #1e293b;
+        box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.45);
+    }
+    html.dark .data-table tbody td:last-child {
+        background-color: #0f172a;
+        box-shadow: -6px 0 10px -6px rgba(0, 0, 0, 0.45);
+    }
+}
+
+html.dark .erp-card,
+html.dark .erp-toolbar {
+    background-color: #0f172a;
+    border-color: #1e293b;
+}
+html.dark .erp-page-title {
+    color: #f8fafc;
+}
+html.dark .erp-page-subtitle {
+    color: #94a3b8;
+}
+html.dark .erp-btn-secondary {
+    background-color: #1e293b;
+    color: #e2e8f0;
+}
+html.dark .erp-btn-secondary:hover {
+    background-color: #334155;
+}
+

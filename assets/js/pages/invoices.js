@@ -74,7 +74,7 @@ export async function init(container) {
             </div>
 
             <!-- Invoices Table Card -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="data-table w-full text-left text-sm border-collapse">
                         <thead>
@@ -435,7 +435,12 @@ async function loadInvoices() {
     const { data: invoices, pagination } = res;
 
     if (invoices.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Tidak ada faktur tagihan ditemukan</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-file-list-3-line',
+            title: 'Belum ada faktur tagihan',
+            subtitle: 'Faktur yang diterbitkan untuk pelanggan akan tampil di sini.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-invoice')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"><i class="ri-add-line"></i><span>Buat Faktur Baru</span></button>`
+        })}</td></tr>`;
         paginationEl.innerHTML = '';
         return;
     }
@@ -697,11 +702,17 @@ async function handleSaveInvoice(e) {
         items
     };
 
-    const res = await App.api('invoices', { method: 'POST', body });
-    if (res && res.success) {
-        App.toast(res.message, 'success');
-        document.getElementById('invoice-editor-modal').classList.add('hidden');
-        loadInvoices();
+    const saveBtn = document.getElementById('btn-save-invoice');
+    if (saveBtn) App.btnLoading(saveBtn, true);
+    try {
+        const res = await App.api('invoices', { method: 'POST', body });
+        if (res && res.success) {
+            App.toast(res.message, 'success');
+            document.getElementById('invoice-editor-modal').classList.add('hidden');
+            loadInvoices();
+        }
+    } finally {
+        if (saveBtn) App.btnLoading(saveBtn, false);
     }
 }
 

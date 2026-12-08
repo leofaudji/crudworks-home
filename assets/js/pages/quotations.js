@@ -85,7 +85,7 @@ export async function init(container) {
 
             <!-- Table / Split-View Container -->
             <div id="quo-split-layout" class="grid grid-cols-1 gap-5 items-start">
-                <div id="quo-list-wrap" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xs overflow-hidden">
+                <div id="quo-list-wrap" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="data-table w-full text-left text-xs border-collapse">
                             <thead>
@@ -106,7 +106,7 @@ export async function init(container) {
                     </div>
                     <div id="quotation-pagination" class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500"></div>
                 </div>
-                <div id="quo-split-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xs lg:sticky lg:top-4 max-h-[calc(100vh-140px)] overflow-y-auto"></div>
+                <div id="quo-split-panel" class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xs lg:sticky lg:top-4 max-h-[calc(100vh-140px)] overflow-y-auto"></div>
             </div>
         </div>
 
@@ -625,7 +625,12 @@ async function loadQuotations() {
     }
 
     if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Belum ada surat penawaran ditemukan</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-file-paper-2-line',
+            title: 'Belum ada surat penawaran',
+            subtitle: 'Buat Surat Penawaran Harga (SPH) resmi untuk calon klien Anda.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-quotation')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"><i class="ri-add-line"></i><span>Buat Penawaran Baru</span></button>`
+        })}</td></tr>`;
         renderPagination(pagination);
         return;
     }

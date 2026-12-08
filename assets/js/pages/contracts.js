@@ -132,7 +132,12 @@ function renderContractsTable() {
     if (!wrap) return;
 
     if (!contracts.length) {
-        wrap.innerHTML = `<div class="p-12 text-center text-xs text-slate-400">Belum ada dokumen SPK / Kontrak. Buat baru atau konversi langsung dari Surat Penawaran.</div>`;
+        wrap.innerHTML = App.emptyStateHtml({
+            icon: 'ri-file-shield-2-line',
+            title: 'Belum ada dokumen SPK / Kontrak',
+            subtitle: 'Buat SPK baru atau konversi langsung dari Surat Penawaran yang disetujui.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-contract')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"><i class="ri-add-line"></i><span>Buat SPK Baru</span></button>`
+        });
         return;
     }
 

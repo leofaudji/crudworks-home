@@ -210,8 +210,8 @@ export async function init(container) {
 
         <!-- 4. Payment Receipt Modal (Kuitansi Resmi) -->
         <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-xl bg-white text-slate-900 rounded-3xl shadow-2xl p-8 sm:p-10 animate-fadeIn printable-invoice">
-                <div class="no-print flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
+            <div class="w-full max-w-xl bg-white text-slate-900 rounded-3xl shadow-2xl animate-fadeIn printable-invoice max-h-[90vh] flex flex-col overflow-hidden">
+                <div class="no-print flex items-center justify-between px-6 sm:px-8 pt-6 pb-4 border-b border-slate-100 shrink-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <button id="btn-receipt-preview-pdf" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow">
                             <i class="ri-file-pdf-2-line text-rose-400"></i> Pratinjau Dokumen PDF
@@ -223,11 +223,11 @@ export async function init(container) {
                             <i class="ri-mail-send-line"></i> Kirim Email
                         </button>
                     </div>
-                    <button onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <button onclick="document.getElementById('receipt-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup">
                         <i class="ri-close-line text-2xl"></i>
                     </button>
                 </div>
-                <div id="receipt-content"></div>
+                <div id="receipt-content" class="p-6 sm:p-8 overflow-y-auto flex-1"></div>
             </div>
         </div>
     `;
@@ -599,7 +599,12 @@ async function loadPayments() {
     const { data: payments, pagination } = res;
 
     if (payments.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Belum ada transaksi pembayaran tercatat</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-money-dollar-circle-line',
+            title: 'Belum ada transaksi pembayaran',
+            subtitle: 'Catat pembayaran masuk dari pelanggan untuk menerbitkan kuitansi resmi.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-payment')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"><i class="ri-add-line"></i><span>Catat Pembayaran</span></button>`
+        })}</td></tr>`;
         if (paginationEl) paginationEl.innerHTML = '';
         return;
     }

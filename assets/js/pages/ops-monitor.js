@@ -1,6 +1,8 @@
 // ============================================
 // MONITOR OPERASIONAL TERPADU (#/ops-monitor)
 // ============================================
+const { renderHealthExtrasHtml, renderSessionsExtrasHtml } = await import(`../core/ops-monitor-panels.js?v=${encodeURIComponent(window.App?.version || '1')}`);
+
 const TAB_LABELS = [
     { id: 'health', label: 'Kesehatan Sistem', icon: 'ri-heart-pulse-line' },
     { id: 'sessions', label: 'Sesi Aktif', icon: 'ri-device-line' },
@@ -173,6 +175,7 @@ function renderHealthTab(h) {
                 <div class="flex flex-wrap gap-1.5 pt-1">${exts}</div>
             </div>
         </div>
+        ${renderHealthExtrasHtml(h)}
     `;
 }
 
@@ -225,6 +228,7 @@ function renderSessionsTab(items) {
                     </tbody>
                 </table>
             </div>
+            ${renderSessionsExtrasHtml(opsData?.portal_security)}
         </div>
     `;
 }
@@ -280,6 +284,7 @@ function renderWatchdogTab(w) {
                     </tbody>
                 </table>
             </div>
+            ${renderSessionsExtrasHtml(opsData?.portal_security)}
         </div>
     `;
 }
@@ -371,6 +376,7 @@ function renderIntegrityTab(ig) {
                             <div class="text-xs text-slate-500 dark:text-slate-400">${App.escapeHtml(it.deskripsi)}</div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
+                            ${!resolved && it.kategori === 'missing_journal' && it.ref_type && it.ref_id ? `<button type="button" data-auto-journal="${App.escapeHtml(it.ref_type)}:${it.ref_id}" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">Buat Jurnal Otomatis</button>` : ''}
                             <a href="${App.escapeHtml(it.tautan)}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">Buka Modul</a>
                             <button type="button" data-toggle-anomaly="${App.escapeHtml(it.anomaly_key)}" data-anomaly-cat="${App.escapeHtml(it.kategori)}" class="px-2.5 py-1.5 rounded-xl ${resolved ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'} text-xs font-bold">
                                 ${resolved ? 'Buka Kembali' : 'Tandai Ditinjau'}
@@ -479,6 +485,112 @@ async function handleContainerClick(e) {
             App.toast(err.message || 'Gagal memperbarui status anomali', 'error');
         } finally {
             App.btnLoading(anomBtn, false);
+        }
+        return;
+    }
+
+    const autoJrnBtn = e.target.closest('[data-auto-journal]');
+    if (autoJrnBtn) {
+        const [refType, refId] = String(autoJrnBtn.dataset.autoJournal || '').split(':');
+        App.btnLoading(autoJrnBtn, true);
+        try {
+            const res = await App.api('/ops-monitor/integrity/auto-journal', {
+                method: 'POST',
+                body: { ref_type: refType, ref_id: Number(refId) }
+            });
+            App.toast(res.message || 'Jurnal otomatis berhasil dibuat', 'success');
+            await loadOverview(container);
+        } catch (err) {
+            App.toast(err.message || 'Gagal membuat jurnal otomatis', 'error');
+        } finally {
+            App.btnLoading(autoJrnBtn, false);
+        }
+        return;
+    }
+
+    const testConnBtn = e.target.closest('[data-ops-test-conn]');
+    if (testConnBtn) {
+        App.btnLoading(testConnBtn, true);
+        try {
+            const res = await App.api('/ops-monitor/health/test-connection', {
+                method: 'POST',
+                body: { service: testConnBtn.dataset.opsTestConn }
+            });
+            const d = res?.data || {};
+            const box = container.querySelector('#ops-conn-result');
+            if (box) {
+                box.className = `text-[11px] font-semibold mt-0.5 ${d.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+                box.textContent = d.detail || '-';
+            }
+            App.toast(d.detail || 'Pengujian selesai', d.ok ? 'success' : 'warning');
+        } finally {
+            App.btnLoading(testConnBtn, false);
+        }
+        return;
+    }
+
+    const pruneLogBtn = e.target.closest('[data-ops-prune-logs]');
+    if (pruneLogBtn) {
+        const ok = await App.confirm('Bersihkan Log Lama?', 'Data log yang melewati batas retensi akan dihapus permanen.', 'Ya, Bersihkan');
+        if (!ok) return;
+        App.btnLoading(pruneLogBtn, true);
+        try {
+            const res = await App.api('/ops-monitor/health/prune-logs', {
+                method: 'POST',
+                body: { target: pruneLogBtn.dataset.opsPruneLogs }
+            });
+            App.toast(res.message || 'Log lama dibersihkan', 'success');
+            await loadOverview(container);
+        } finally {
+            App.btnLoading(pruneLogBtn, false);
+        }
+        return;
+    }
+
+    const pruneBkBtn = e.target.closest('#ops-prune-backups-btn');
+    if (pruneBkBtn) {
+        const ok = await App.confirm('Sisakan 10 Backup Terbaru?', 'Arsip backup SQL selain 10 file terbaru akan dihapus dari folder backups/.', 'Ya, Bersihkan');
+        if (!ok) return;
+        App.btnLoading(pruneBkBtn, true);
+        try {
+            const res = await App.api('/ops-monitor/storage/prune-backups', { method: 'POST', body: { keep: 10 } });
+            App.toast(res.message || 'Backup lama dibersihkan', 'success');
+            await loadOverview(container);
+        } finally {
+            App.btnLoading(pruneBkBtn, false);
+        }
+        return;
+    }
+
+    const cleanOrphBtn = e.target.closest('#ops-clean-orphans-btn');
+    if (cleanOrphBtn) {
+        const paths = (opsData?.health?.storage_detail?.orphans || []).map((o) => o.path);
+        if (!paths.length) return;
+        const ok = await App.confirm(`Hapus ${paths.length} File Yatim?`, 'File di uploads/ yang tidak tertaut ke data mana pun akan dihapus.', 'Hapus Semua');
+        if (!ok) return;
+        App.btnLoading(cleanOrphBtn, true);
+        try {
+            const res = await App.api('/ops-monitor/storage/clean-orphans', { method: 'POST', body: { paths } });
+            App.toast(res.message || 'File yatim dibersihkan', 'success');
+            await loadOverview(container);
+        } finally {
+            App.btnLoading(cleanOrphBtn, false);
+        }
+        return;
+    }
+
+    const unlockIpBtn = e.target.closest('[data-unlock-ip]');
+    if (unlockIpBtn) {
+        App.btnLoading(unlockIpBtn, true);
+        try {
+            const res = await App.api('/ops-monitor/sessions/unlock-ip', {
+                method: 'POST',
+                body: { ip_address: unlockIpBtn.dataset.unlockIp }
+            });
+            App.toast(res.message || 'Blokir IP dibuka', 'success');
+            await loadOverview(container);
+        } finally {
+            App.btnLoading(unlockIpBtn, false);
         }
     }
 }

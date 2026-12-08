@@ -609,4 +609,21 @@ body[data-table-grid="minimal"] .data-table tbody tr:hover {
     box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.12);
 }
 
+/* Sticky right action column on mobile/tablet horizontal scroll */
+@media (max-width: 1023px) {
+    .data-table thead th:last-child,
+    .data-table tbody td:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 3;
+        box-shadow: -6px 0 10px -6px rgba(15, 23, 42, 0.14);
+    }
+    .data-table thead th:last-child {
+        background-color: #f8fafc;
+    }
+    .data-table tbody td:last-child {
+        background-color: #ffffff;
+    }
+}
+
 

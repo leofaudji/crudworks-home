@@ -59,7 +59,7 @@ export async function init(container) {
                 </div>
 
                 <!-- Data Table Card -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="data-table w-full text-left text-sm border-collapse">
                             <thead>
@@ -227,8 +227,8 @@ export async function init(container) {
 
         <!-- Client Follow-Up CRM Modal -->
         <div id="client-followup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 animate-fadeIn max-h-[90vh] overflow-y-auto space-y-5">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl animate-fadeIn max-h-[90vh] flex flex-col overflow-hidden">
+                <div class="flex items-center justify-between px-6 sm:px-7 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                             <i class="ri-chat-history-line text-primary-600"></i>
@@ -236,10 +236,11 @@ export async function init(container) {
                         </h3>
                         <p id="followup-client-name" class="text-xs text-slate-500 font-bold mt-0.5">-</p>
                     </div>
-                    <button id="btn-close-followup-modal" class="text-slate-400 hover:text-slate-600">
+                    <button id="btn-close-followup-modal" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Tutup">
                         <i class="ri-close-line text-2xl"></i>
                     </button>
                 </div>
+                <div class="p-6 sm:px-7 overflow-y-auto flex-1 space-y-5">
 
                 <!-- Form Add Follow-up -->
                 <form id="form-add-followup" class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/80 dark:border-slate-700 space-y-3">
@@ -285,6 +286,7 @@ export async function init(container) {
                     <div id="followup-timeline-list" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
                         <div class="text-center py-6 text-slate-400 text-xs">Memuat riwayat interaksi...</div>
                     </div>
+                </div>
                 </div>
             </div>
         </div>
@@ -378,14 +380,12 @@ async function loadClients() {
     const { data: clients, pagination } = res;
 
     if (clients.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="7" class="py-12 text-center text-slate-400">
-                    <i class="ri-user-search-line text-3xl mb-2 inline-block"></i>
-                    <div>Tidak ada pelanggan yang cocok dengan pencarian</div>
-                </td>
-            </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-user-search-line',
+            title: 'Tidak ada pelanggan ditemukan',
+            subtitle: 'Tambahkan pelanggan atau prospek baru untuk mulai mengelola penawaran dan faktur.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-client')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition"><i class="ri-add-line"></i><span>Tambah Pelanggan</span></button>`
+        })}</td></tr>`;
         paginationEl.innerHTML = '';
         return;
     }

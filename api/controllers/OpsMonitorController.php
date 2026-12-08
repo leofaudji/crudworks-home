@@ -5,6 +5,8 @@ declare(strict_types=1);
 authCheck();
 checkPermission('audit.view');
 require_once __DIR__ . '/../config/ops_monitor_helpers.php';
+require_once __DIR__ . '/../config/ops_maintenance_helpers.php';
+require_once __DIR__ . '/../config/accounting_helpers.php';
 require_once __DIR__ . '/../config/vault_helpers.php';
 require_once __DIR__ . '/../config/enterprise_helpers.php';
 
@@ -32,7 +34,10 @@ if ($method === 'GET') {
         case 'overview':
         default:
             $health = opsGetSystemHealth($db);
+            $health['db_tables'] = opsGetTableSizesAndLogStats($db);
+            $health['storage_detail'] = opsGetStorageAndOrphans($db);
             $sessions = opsGetActiveSessions($db, $currentSid);
+            $portalSecurity = opsGetPortalLoginsAndLockouts($db);
             $watchdog = opsGetWatchdogStatus($db);
             $outbox = opsGetOutboxFailures($db);
             $integrity = opsGetFinancialAnomalies($db, true);
@@ -41,6 +46,7 @@ if ($method === 'GET') {
             successResponse([
                 'health' => $health,
                 'sessions' => $sessions,
+                'portal_security' => $portalSecurity,
                 'watchdog' => $watchdog,
                 'outbox' => $outbox,
                 'integrity' => $integrity,
@@ -173,6 +179,62 @@ if ($method === 'POST') {
             logActivity('ops_monitor.resolve_anomaly', 'ops_anomaly_resolutions', 0);
             successResponse(['is_resolved' => 1], 'Anomali ditandai sudah ditinjau');
         }
+    }
+
+    // 6. Auto-Heal Jurnal Faktur / Pembayaran
+    if ($id === 'integrity' && $action === 'auto-journal') {
+        $refType = trim((string)($params['ref_type'] ?? ''));
+        $refId = (int)($params['ref_id'] ?? 0);
+        if ($refId <= 0 || !in_array($refType, ['invoice', 'payment'], true)) {
+            errorResponse('Target jurnal tidak valid', 422);
+        }
+        if ($refType === 'invoice') {
+            postJournalForInvoice($refId);
+        } else {
+            postJournalForPayment($refId);
+        }
+        logActivity('ops_monitor.auto_journal', 'journal_entries', $refId, null, ['ref_type' => $refType]);
+        successResponse(null, 'Jurnal akuntansi otomatis berhasil dibuat');
+    }
+
+    // 7. Uji Koneksi Cepat (SMTP, Redis, app-git)
+    if ($id === 'health' && $action === 'test-connection') {
+        $service = trim((string)($params['service'] ?? ''));
+        successResponse(opsTestConnectivity($db, $service));
+    }
+
+    // 8. Pembersihan Log Lama (Retensi)
+    if ($id === 'health' && $action === 'prune-logs') {
+        $target = trim((string)($params['target'] ?? ''));
+        $deleted = opsPruneLogs($db, $target);
+        logActivity('ops_monitor.prune_logs', 'audit_logs', 0, null, ['target' => $target, 'deleted' => $deleted]);
+        successResponse(['deleted' => $deleted], "Pembersihan selesai ({$deleted} baris dihapus)");
+    }
+
+    // 9. Retensi Backup & Hapus Orphan Uploads
+    if ($id === 'storage' && $action === 'prune-backups') {
+        $keep = (int)($params['keep'] ?? 10);
+        $deleted = opsPruneBackupsKeepLatest($keep);
+        logActivity('ops_monitor.prune_backups', 'backups', 0, null, ['keep' => $keep, 'deleted' => $deleted]);
+        successResponse(['deleted' => $deleted], "{$deleted} arsip backup lama berhasil dihapus");
+    }
+
+    if ($id === 'storage' && $action === 'clean-orphans') {
+        $paths = is_array($params['paths'] ?? null) ? $params['paths'] : [];
+        $deleted = opsDeleteOrphanUploads($paths);
+        logActivity('ops_monitor.clean_orphans', 'uploads', 0, null, ['deleted' => $deleted]);
+        successResponse(['deleted' => $deleted], "{$deleted} file yatim di folder uploads berhasil dibersihkan");
+    }
+
+    // 10. Buka Blokir IP pada login_attempts
+    if ($id === 'sessions' && $action === 'unlock-ip') {
+        $ip = trim((string)($params['ip_address'] ?? ''));
+        if ($ip === '') {
+            errorResponse('Alamat IP wajib diisi', 422);
+        }
+        $db->execute("DELETE FROM login_attempts WHERE ip_address = ?", [$ip]);
+        logActivity('ops_monitor.unlock_ip', 'login_attempts', 0, null, ['ip' => $ip]);
+        successResponse(null, "Blokir percobaan login untuk IP {$ip} berhasil dibuka");
     }
 
     errorResponse('Aksi monitor operasional tidak ditemukan', 404);

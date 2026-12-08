@@ -4,6 +4,26 @@ Daftar pembaruan fitur, peningkatan kenyamanan, dan perbaikan sistem **CRUDWorks
 
 ---
 
+## [1.8.22] - 2026-12-08
+
+### Ditambahkan (Added)
+
+- **Peningkatan Taskbar & Start Menu Windows**: Kini pengguna dapat menggeser urutan tab di taskbar, menyematkan menu favorit pribadi di Start Menu, menutup tab dengan klik tengah, membuka menu klik kanan tab (*Buka Tab Terakhir*, *Simpan Workspace Tab*, *Tutup Tab Lainnya*), bernavigasi dengan keyboard di Start Menu, melihat mini-kalender dari jam taskbar, memantau badge notifikasi di *system tray*, serta mengaktifkan mode **Auto-Hide Taskbar**.
+- **Filter Tersimpan di Alamat URL**: Filter pencarian, status, dan halaman di menu **Faktur**, **Pembayaran**, **Pengeluaran**, **Tiket**, **Penawaran (SPH)**, dan **Pelanggan** kini otomatis tersimpan di tautan URL agar mudah dibagikan dan tetap terjaga saat menekan tombol *Back*.
+
+### Disempurnakan (Improved)
+
+- **Tampilan Bersih & Tenang**: Menyelaraskan **Dashboard**, **Laba & Rugi**, **Laporan Keuangan**, **Neraca**, **Arus Kas**, **Perubahan Ekuitas**, menu dropdown mengambang, serta animasi muat awal (*skeleton*) tabel agar lebih ringkas, seragam, dan nyaman dibaca.
+- **Fitur Tabel di Menu Pemantauan**: Mengaktifkan fitur pengurutan kolom, pencarian cepat, dan pengaturan kolom pada **Log Keamanan & Error Aplikasi** serta **Monitor Operasional**.
+
+### Diperbaiki (Fixed)
+
+- **Pengurutan Kolom Tabel**: Memperbaiki pengurutan kolom yang sebelumnya tidak merespons pada tabel **Faktur**, **Pembayaran**, **Penawaran**, **Kontrak**, dan **Timesheet**.
+- **Karakter Teks & Ekspor PDF**: Memperbaiki tampilan tanda baca pada laporan akuntansi serta seluruh hasil ekspor PDF agar selalu tercetak rapi.
+- **Navigasi & Jurnal Manual**: Memperbaiki tautan kartu **Tagihan Berulang Due** di *Monitor Operasional* agar langsung membuka **Tagihan Berulang**, serta memperbaiki tombol **Buat Jurnal Manual** di modul Akuntansi.
+
+---
+
 ## [1.8.21] - 2026-12-04
 
 ### Ditambahkan (Added)

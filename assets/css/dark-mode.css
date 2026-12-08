@@ -177,21 +177,35 @@ html.dark footer {
     color: #94a3b8 !important;
 }
 
+html.dark .core-popover {
+    background: rgba(15, 23, 42, 0.94) !important;
+    border-color: rgba(51, 65, 85, 0.8) !important;
+    box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.6) !important;
+}
+html.dark .dt-skeleton-bar {
+    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 200% 100%;
+}
+
 /* Windows 11 Taskbar & Start Menu Dark Theme */
 html.dark #windows-taskbar {
-    background: rgba(15, 23, 42, 0.94) !important;
-    border-color: #1e293b !important;
+    background: rgba(15, 23, 42, 0.86) !important;
+    border-color: rgba(51, 65, 85, 0.6) !important;
     box-shadow: 0 4px 25px -4px rgba(0, 0, 0, 0.45), 0 -2px 15px -2px rgba(0, 0, 0, 0.35) !important;
 }
 
 html.dark .taskbar-app-tab:hover {
     background: rgba(30, 41, 59, 0.85) !important;
+    border-color: rgba(51, 65, 85, 0.7) !important;
     color: #ffffff !important;
 }
 
 html.dark .taskbar-app-tab.active {
-    background: rgba(234, 88, 12, 0.22) !important;
-    color: #fb923c !important;
+    background: color-mix(in srgb, var(--primary-color, #ea580c) 18%, transparent) !important;
+    border-color: color-mix(in srgb, var(--primary-color, #ea580c) 35%, transparent) !important;
+}
+html.dark .taskbar-app-btn.active {
+    color: var(--primary-300, #fdba74) !important;
 }
 
 html.dark #windows-start-menu {
@@ -219,8 +233,8 @@ html.dark .start-panel-cat-btn:hover {
 }
 
 html.dark .start-panel-cat-btn.active {
-    background: rgba(234, 88, 12, 0.12) !important;
-    color: #fb923c !important;
+    background: color-mix(in srgb, var(--primary-color, #ea580c) 14%, transparent) !important;
+    color: var(--primary-300, #fdba74) !important;
     border-color: transparent !important;
 }
 html.dark .start-menu-search-wrap {

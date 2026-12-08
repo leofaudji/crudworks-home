@@ -41,8 +41,8 @@ export async function init(container) {
         <div class="lg:h-[calc(100vh-148px)] flex flex-col gap-4 pb-24 lg:pb-0">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
                 <div>
-                    <h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">Monitor Operasional & Keandalan</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pantau kesehatan server, sesi login aktif, uptime/SSL klien, antrean gagal, dan integritas jurnal keuangan.</p>
+                    <h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">Monitor Operasional</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kesehatan server, sesi aktif, SSL klien, dan integritas jurnal.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="ops-refresh-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
@@ -51,7 +51,7 @@ export async function init(container) {
                 </div>
             </div>
 
-            <div id="ops-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 shrink-0"></div>
+            <div id="ops-kpi-grid" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 shrink-0 overflow-hidden"></div>
 
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800 shrink-0" id="ops-tabs-bar"></div>
 
@@ -85,19 +85,19 @@ async function loadOverview(container) {
 function renderKpis(container) {
     const kpi = opsData?.kpi || {};
     const cards = [
-        { label: 'Sesi Aktif', val: kpi.active_sessions || 0, icon: 'ri-user-follow-line', color: 'text-indigo-600 dark:text-indigo-400', tab: 'sessions' },
-        { label: 'Watchdog Alert', val: kpi.watchdog_issues || 0, icon: 'ri-signal-wifi-error-line', color: (kpi.watchdog_issues || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400', tab: 'watchdog' },
-        { label: 'Outbox Gagal', val: kpi.outbox_failed || 0, icon: 'ri-mail-close-line', color: (kpi.outbox_failed || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400', tab: 'outbox' },
-        { label: 'Anomali Keuangan', val: kpi.integrity_open || 0, icon: 'ri-scales-3-line', color: (kpi.integrity_open || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400', tab: 'integrity' },
-        { label: 'Tagihan Berulang Due', val: kpi.recurring_due || 0, icon: 'ri-repeat-line', color: (kpi.recurring_due || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300', tab: 'health' }
+        { label: 'Sesi Aktif', val: kpi.active_sessions || 0, color: 'text-slate-900 dark:text-white', tab: 'sessions' },
+        { label: 'Watchdog Alert', val: kpi.watchdog_issues || 0, color: (kpi.watchdog_issues || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white', tab: 'watchdog' },
+        { label: 'Outbox Gagal', val: kpi.outbox_failed || 0, color: (kpi.outbox_failed || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white', tab: 'outbox' },
+        { label: 'Anomali Keuangan', val: kpi.integrity_open || 0, color: (kpi.integrity_open || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white', tab: 'integrity' },
+        { label: 'Tagihan Berulang Due', val: kpi.recurring_due || 0, color: (kpi.recurring_due || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white', hash: '#/recurring' }
     ];
     container.querySelector('#ops-kpi-grid').innerHTML = cards.map((c) => `
-        <button type="button" data-ops-tab="${c.tab}" class="text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary-400 dark:hover:border-primary-600 transition-colors">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${c.label}</span>
-                <i class="${c.icon} ${c.color} text-base"></i>
+        <button type="button" ${c.hash ? `data-ops-hash="${c.hash}" title="Buka halaman Tagihan Berulang"` : `data-ops-tab="${c.tab}"`} class="text-left p-3.5 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+                <span>${c.label}</span>
+                ${c.hash ? '<i class="ri-arrow-right-up-line text-xs text-slate-400"></i>' : ''}
             </div>
-            <div class="text-2xl font-black font-mono mt-1 ${c.color}">${c.val}</div>
+            <div class="text-xl font-black font-mono mt-1 ${c.color}">${c.val}</div>
         </button>
     `).join('');
 }
@@ -189,7 +189,7 @@ function renderSessionsTab(items) {
                 </button>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
+                <table class="data-table w-full text-xs text-left border-collapse">
                     <thead class="bg-slate-50 dark:bg-slate-800/70 text-[10px] uppercase font-bold text-slate-500">
                         <tr>
                             <th class="py-2.5 px-3">Pengguna</th>
@@ -244,7 +244,7 @@ function renderWatchdogTab(w) {
                 </button>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
+                <table class="data-table w-full text-xs text-left border-collapse">
                     <thead class="bg-slate-50 dark:bg-slate-800/70 text-[10px] uppercase font-bold text-slate-500">
                         <tr>
                             <th class="py-2.5 px-3">Aset / Klien</th>
@@ -391,6 +391,12 @@ function renderIntegrityTab(ig) {
 
 async function handleContainerClick(e) {
     const container = e.currentTarget;
+    const hashBtn = e.target.closest('[data-ops-hash]');
+    if (hashBtn) {
+        window.location.hash = hashBtn.dataset.opsHash;
+        return;
+    }
+
     const tabBtn = e.target.closest('[data-ops-tab]');
     if (tabBtn) {
         currentTab = tabBtn.dataset.opsTab;

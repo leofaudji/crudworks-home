@@ -33,6 +33,44 @@ function _loadExternalScript(src) {
     });
 }
 
+function _sanitizePdfStr(str) {
+    if (typeof str !== 'string') return str;
+    return str
+        .replace(/\u00e2\u20ac\u201d/g, '-')
+        .replace(/\u00e2\u20ac\u201c/g, '-')
+        .replace(/\u00c2\u00b7/g, '|')
+        .replace(/\u2014/g, '-')
+        .replace(/\u2013/g, '-')
+        .replace(/\u00b7/g, '|')
+        .replace(/\u2022/g, '-')
+        .replace(/\u2026/g, '...')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201c\u201d]/g, '"')
+        .replace(/\u2192/g, '->')
+        .replace(/\u2190/g, '<-')
+        .replace(/\u2264/g, '<=')
+        .replace(/\u2265/g, '>=');
+}
+
+function _sanitizePdfArg(arg) {
+    if (typeof arg === 'string') return _sanitizePdfStr(arg);
+    if (Array.isArray(arg)) return arg.map(_sanitizePdfArg);
+    return arg;
+}
+
+function _patchJsPdfWinAnsi(jsPDF) {
+    if (!jsPDF?.API || jsPDF.API._pdfSanitizePatched) return;
+    jsPDF.API._pdfSanitizePatched = true;
+
+    ['text', 'splitTextToSize', 'getTextWidth'].forEach((method) => {
+        const orig = jsPDF.API[method];
+        if (typeof orig !== 'function') return;
+        jsPDF.API[method] = function (firstArg, ...rest) {
+            return orig.call(this, _sanitizePdfArg(firstArg), ...rest);
+        };
+    });
+}
+
 export async function _ensurePdfLibs() {
     if (!window.jspdf?.jsPDF) {
         try {
@@ -52,6 +90,7 @@ export async function _ensurePdfLibs() {
             await _loadExternalScript(_PDF_SCRIPT_URLS.autotableCdn);
         }
     }
+    _patchJsPdfWinAnsi(jsPDF);
     await _preloadCompanyLogo();
     return jsPDF;
 }

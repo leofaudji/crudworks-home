@@ -40,53 +40,37 @@ export async function init(container) {
                             <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Memeriksa...
                         </span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pusat pemantauan exception sistem, percobaan brute force, penolakan CSRF, dan anomali akses.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Catatan error sistem, brute force, dan akses ditolak.</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" id="btn-clear-resolved-sec" class="px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
-                        <i class="ri-delete-bin-6-line text-rose-500"></i>
+                        <i class="ri-delete-bin-6-line text-slate-400"></i>
                         <span>Bersihkan Selesai</span>
                     </button>
-                    <button type="button" id="btn-refresh-sec-logs" class="px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
+                    <button type="button" id="btn-refresh-sec-logs" class="px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
                         <i class="ri-refresh-line"></i>
                         <span>Muat Ulang</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Interactive KPI Summary Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <button type="button" data-sec-kpi="open" class="text-left p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 transition group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Belum Ditangani</span>
-                        <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center group-hover:scale-105 transition"><i class="ri-alarm-warning-line text-base"></i></span>
-                    </div>
-                    <div id="sec-sum-open" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-2">0</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Klik untuk filter terbuka</div>
+            <!-- Calm Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <button type="button" data-sec-kpi="open" class="text-left p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Belum Ditangani</div>
+                    <div id="sec-sum-open" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0</div>
                 </button>
-                <button type="button" data-sec-kpi="app_error" class="text-left p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-rose-400 dark:hover:border-rose-700 transition group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Error Aplikasi</span>
-                        <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center group-hover:scale-105 transition"><i class="ri-bug-line text-base"></i></span>
-                    </div>
-                    <div id="sec-sum-err" class="text-2xl font-black font-mono text-rose-600 dark:text-rose-400 mt-2">0</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Exception &amp; kegagalan API</div>
+                <button type="button" data-sec-kpi="app_error" class="text-left p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Error Aplikasi</div>
+                    <div id="sec-sum-err" class="text-2xl font-black font-mono text-rose-600 dark:text-rose-400 mt-1">0</div>
                 </button>
-                <button type="button" data-sec-kpi="brute_force" class="text-left p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-700 transition group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Brute Force</span>
-                        <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center group-hover:scale-105 transition"><i class="ri-shield-flash-line text-base"></i></span>
-                    </div>
-                    <div id="sec-sum-bf" class="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 mt-2">0</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Percobaan login berulang</div>
+                <button type="button" data-sec-kpi="brute_force" class="text-left p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Brute Force</div>
+                    <div id="sec-sum-bf" class="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1">0</div>
                 </button>
-                <button type="button" data-sec-kpi="security_violation" class="text-left p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-400 dark:hover:border-violet-700 transition group">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Pelanggaran</span>
-                        <span class="w-8 h-8 rounded-xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center group-hover:scale-105 transition"><i class="ri-lock-password-line text-base"></i></span>
-                    </div>
-                    <div id="sec-sum-sec" class="text-2xl font-black font-mono text-violet-600 dark:text-violet-400 mt-2">0</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">CSRF, RBAC &amp; upload ditolak</div>
+                <button type="button" data-sec-kpi="security_violation" class="text-left p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pelanggaran</div>
+                    <div id="sec-sum-sec" class="text-2xl font-black font-mono text-slate-700 dark:text-slate-200 mt-1">0</div>
                 </button>
             </div>
 
@@ -124,7 +108,7 @@ export async function init(container) {
             <!-- Table Card -->
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-xs text-left">
+                    <table class="data-table w-full text-xs text-left border-collapse">
                         <thead class="bg-slate-50/90 dark:bg-slate-800/70 text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                             <tr>
                                 <th class="py-3.5 px-6">Waktu</th>
@@ -136,7 +120,7 @@ export async function init(container) {
                             </tr>
                         </thead>
                         <tbody id="sec-logs-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80">
-                            <tr><td colspan="6" class="py-12 text-center text-slate-400">Memuat log keamanan &amp; error...</td></tr>
+                            ${App.tableSkeletonHtml(6, 5)}
                         </tbody>
                     </table>
                 </div>

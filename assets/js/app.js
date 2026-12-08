@@ -13,6 +13,9 @@ const { enhanceDateInputs, initDatePickerObserver } = await import(`./core/datep
 const { Router } = await import(`./core/router.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const { NavigationManager } = await import(`./core/navigation.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const { promptSendEmail, attachBulkEmail, blobToBase64 } = await import(`./core/email-sender.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+const { initCommandPalette, openCommandPalette } = await import(`./core/command-palette.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+const { getHashParams, syncHashParams, restoreStateFromUrl } = await import(`./core/url-filters.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
+const { positionFloating } = await import(`./core/floating.js?v=${encodeURIComponent(APP_CACHE_BUST)}`);
 const {
     btnLoading,
     closeAllAutocompletes,
@@ -56,6 +59,7 @@ const {
     openReportCsvPreview,
     openReportPdfPreview,
     getDefaultPerPage,
+    tableSkeletonHtml,
     quickDateChipsHtml,
     refreshAutocomplete,
     reportExportDropdownHtml,
@@ -157,7 +161,12 @@ const App = {
     openReportPdfPreview,
     openReportCsvPreview,
     closeReportPreview,
+    getHashParams,
+    syncHashParams,
+    restoreStateFromUrl,
     getDefaultPerPage,
+    tableSkeletonHtml,
+    positionFloating,
     setRefreshing,
     swapSmooth,
     resolveDatePreset,
@@ -196,6 +205,7 @@ const App = {
     applyReducedMotion: (e, n) => nav.applyReducedMotion(e, n),
     applyDarkMode: (m, n) => nav.applyDarkMode(m, n),
     toggleDarkMode: () => nav.toggleDarkMode(),
+    openCommandPalette: () => openCommandPalette(),
     togglePrivacyMode: () => togglePrivacyMode(),
     setFormatPref: (k, v) => nav.setFormatPref(k, v),
     openPreferencesModal: () => nav.openPreferencesModal(),
@@ -253,6 +263,7 @@ const App = {
     // ===== Initialization =====
     async init() {
         initPrivacyMode();
+        initCommandPalette();
         apiClient.setUnauthorizedHandler(() => this.showLogin());
 
         document.querySelectorAll('.copyright-year').forEach((el) => {
@@ -515,7 +526,9 @@ const App = {
             if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
                 if (AuthState.user) {
                     e.preventDefault();
-                    nav.toggleSearch();
+                    const cpEl = document.getElementById('cw-command-palette');
+                    if (cpEl && !cpEl.classList.contains('hidden')) cpEl.classList.add('hidden');
+                    else openCommandPalette();
                 }
             }
             if ((e.altKey && (e.key === 'c' || e.key === 'C')) || ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'c' || e.key === 'C'))) {

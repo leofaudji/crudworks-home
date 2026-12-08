@@ -31,34 +31,34 @@ export async function init(container) {
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Surat Penawaran Harga (Quotations)</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Penerbitan proposal penawaran, persetujuan klien, dan konversi 1-klik ke faktur tagihan.</p>
+                    <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Surat Penawaran Harga</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Proposal penawaran, persetujuan klien, dan konversi ke faktur.</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="btn-create-quotation" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm shadow-primary-500/20 transition">
+                    <button id="btn-create-quotation" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
                         <i class="ri-add-line text-base"></i>
                         <span>Buat Penawaran Baru</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="quo-kpi-cards">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Draft Disiapkan</span>
-                    <div id="kpi-quo-draft" class="text-xl font-black font-mono text-slate-700 dark:text-slate-200 mt-1">0</div>
+            <!-- Calm Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden" id="quo-kpi-cards">
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Draft Disiapkan</span>
+                    <div id="kpi-quo-draft" class="text-xl font-black font-mono text-slate-800 dark:text-slate-100 mt-1">0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Terkirim ke Klien</span>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Terkirim ke Klien</span>
                     <div id="kpi-quo-sent" class="text-xl font-black font-mono text-primary-600 mt-1">0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Disetujui Klien</span>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Disetujui Klien</span>
                     <div id="kpi-quo-approved" class="text-xl font-black font-mono text-emerald-600 mt-1">0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Telah Jadi Faktur</span>
-                    <div id="kpi-quo-converted" class="text-xl font-black font-mono text-indigo-600 mt-1">0</div>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Telah Jadi Faktur</span>
+                    <div id="kpi-quo-converted" class="text-xl font-black font-mono text-slate-800 dark:text-slate-100 mt-1">0</div>
                 </div>
             </div>
 
@@ -523,6 +523,19 @@ export async function init(container) {
         renderQuotationSplitDetail('quo-split-panel', m[1]);
     });
 
+    App.restoreStateFromUrl(state, {
+        q: { stateKey: 'search', elId: 'filter-quo-search' },
+        status: 'status'
+    });
+    if (state.status) {
+        document.querySelectorAll('.quo-tab').forEach(x => {
+            const isMatch = x.getAttribute('data-status') === state.status;
+            x.className = isMatch
+                ? 'quo-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary-600 text-white shadow-xs'
+                : 'quo-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800';
+        });
+    }
+
     await loadQuotations();
 }
 
@@ -595,6 +608,7 @@ function renderQuoServicesDatalist() {
 }
 
 async function loadQuotations() {
+    App.syncHashParams({ status: state.status, q: state.search, page: state.page });
     const tbody = document.getElementById('quotation-tbody');
     if (!tbody) return;
 

@@ -159,9 +159,12 @@ export function renderStatusBadge(status, domain = 'general') {
     }
 
     const pulseClass = pulse ? 'animate-pulse' : '';
-    const iconHtml = icon ? `<i class="${icon} text-[11px] shrink-0 ${icon.includes('spin') || icon.includes('loader') ? 'animate-spin' : ''}"></i>` : '';
+    const isSpinning = icon && (icon.includes('spin') || icon.includes('loader'));
+    const indicatorHtml = isSpinning
+        ? `<i class="${icon} text-[11px] shrink-0 animate-spin"></i>`
+        : '<span class="status-dot"></span>';
 
-    return `<span class="badge-status badge-status-${variant} ${pulseClass}"><span class="status-dot"></span>${iconHtml}<span>${escapeHtml(label)}</span></span>`;
+    return `<span class="badge-status badge-status-${variant} ${pulseClass}">${indicatorHtml}<span>${escapeHtml(label)}</span></span>`;
 }
 
 

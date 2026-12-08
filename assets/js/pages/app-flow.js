@@ -414,8 +414,9 @@ export async function init(container) {
         dragging = true;
         lastX = e.clientX;
         lastY = e.clientY;
+        viewport.setPointerCapture?.(e.pointerId);
     });
-    window.addEventListener('pointermove', (e) => {
+    viewport?.addEventListener('pointermove', (e) => {
         if (!dragging) return;
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
@@ -425,7 +426,9 @@ export async function init(container) {
         rotX = Math.max(0, Math.min(50, rotX - dy * 0.22));
         applyTransform();
     });
-    window.addEventListener('pointerup', () => { dragging = false; });
+    const stopDragging = () => { dragging = false; };
+    viewport?.addEventListener('pointerup', stopDragging);
+    viewport?.addEventListener('pointercancel', stopDragging);
 
     viewport?.addEventListener('wheel', (e) => {
         e.preventDefault();

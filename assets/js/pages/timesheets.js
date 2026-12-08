@@ -113,7 +113,7 @@ export async function init(container) {
                     <table class="data-table w-full text-left text-sm border-collapse">
                         <thead>
                             <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <th class="py-3.5 px-4 text-center w-12">
+                                <th class="py-3.5 px-4 text-center w-12" data-nosort="1">
                                     <input type="checkbox" id="check-all-ts" class="rounded border-slate-300 text-primary-600 focus:ring-primary-500">
                                 </th>
                                 <th class="py-3.5 px-4">Tanggal & Waktu</th>

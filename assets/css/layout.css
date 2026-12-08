@@ -405,17 +405,46 @@ body.layout-top main {
     padding-top: 54px !important;
 }
 
+/* Taskbar Auto-Hide Mode */
+body.layout-bottom.taskbar-autohide #windows-taskbar,
+body.layout-top.taskbar-autohide #windows-taskbar {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+body.layout-bottom.taskbar-autohide #windows-taskbar {
+    transform: translateY(calc(100% - 6px));
+}
+body.layout-top.taskbar-autohide #windows-taskbar {
+    transform: translateY(calc(-100% + 6px));
+}
+body.layout-bottom.taskbar-autohide #windows-taskbar:hover,
+body.layout-bottom.taskbar-autohide #windows-taskbar:focus-within,
+body.layout-top.taskbar-autohide #windows-taskbar:hover,
+body.layout-top.taskbar-autohide #windows-taskbar:focus-within {
+    transform: translateY(0);
+}
+body.layout-bottom.taskbar-autohide main {
+    padding-bottom: 18px !important;
+}
+body.layout-top.taskbar-autohide main {
+    padding-top: 12px !important;
+}
+
 /* Windows Taskbar Glassmorphism Bar */
 #windows-taskbar {
     position: fixed;
     left: 0;
     right: 0;
     height: 52px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow: 0 4px 25px -4px rgba(0, 0, 0, 0.08), 0 -2px 15px -2px rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-top: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08), 0 -1px 12px -2px rgba(15, 23, 42, 0.04);
     z-index: 100;
+}
+body.layout-top #windows-taskbar {
+    border-top: none;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 /* Taskbar Opened Tabs */
@@ -424,14 +453,27 @@ body.layout-top main {
     display: inline-flex;
     align-items: center;
     border-radius: 10px;
+    border: 1px solid transparent;
     background: transparent;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .taskbar-app-tab:hover {
-    background: rgba(241, 245, 249, 0.85);
+    background: rgba(241, 245, 249, 0.9);
+    border-color: rgba(226, 232, 240, 0.85);
 }
 .taskbar-app-tab.active {
     background: var(--primary-50);
+    border-color: var(--primary-200);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.taskbar-app-tab.is-dragging {
+    opacity: 0.45;
+}
+.taskbar-app-tab.is-drop-left {
+    box-shadow: inset 2px 0 0 var(--primary-color);
+}
+.taskbar-app-tab.is-drop-right {
+    box-shadow: inset -2px 0 0 var(--primary-color);
 }
 .taskbar-app-tab .taskbar-tab-close {
     opacity: 0;
@@ -442,10 +484,13 @@ body.layout-top main {
     cursor: pointer;
     transition: all 0.12s ease;
 }
-.taskbar-app-tab:hover .taskbar-tab-close {
-    opacity: 1;
+.taskbar-app-tab:hover .taskbar-tab-close,
+.taskbar-app-tab.active .taskbar-tab-close {
+    opacity: 0.75;
 }
+.taskbar-app-tab:hover .taskbar-tab-close:hover,
 .taskbar-app-tab .taskbar-tab-close:hover {
+    opacity: 1;
     background: #fee2e2;
     color: #ef4444;
 }
@@ -454,38 +499,45 @@ body.layout-top main {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
-    height: 38px;
-    border-radius: 10px;
+    padding: 6px 11px;
+    height: 36px;
+    border-radius: 9px;
     color: #475569;
     font-size: 11px;
     font-weight: 600;
     position: relative;
-    transition: all 0.15s ease;
+    transition: color 0.15s ease;
     white-space: nowrap;
     text-decoration: none;
-    border: 1px solid transparent;
+    border: none;
 }
 .taskbar-app-btn:hover {
-    background: #f1f5f9;
     color: #0f172a;
-    border-color: #e2e8f0;
 }
 .taskbar-app-btn.active {
-    background: var(--primary-50);
     color: var(--primary-700);
-    border-color: var(--primary-200);
     font-weight: 700;
 }
 .taskbar-app-btn.active::after {
     content: '';
     position: absolute;
     bottom: 2px;
-    left: 20%;
-    right: 20%;
-    height: 2.5px;
+    left: 24%;
+    right: 24%;
+    height: 2px;
     background: var(--primary-color);
     border-radius: 9999px;
+}
+
+@keyframes startMenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 /* Windows Start Menu */
@@ -494,17 +546,17 @@ body.layout-top main {
     width: 480px;
     max-width: calc(100vw - 24px);
     max-height: 82vh;
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
     border: 1px solid rgba(226, 232, 240, 0.9);
     border-radius: 1.25rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.04);
     z-index: 110;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: startMenuIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #windows-start-menu.hidden {
     display: none !important;
@@ -557,11 +609,11 @@ body.layout-top main {
     color: #0f172a;
 }
 .start-panel-cat-btn.active {
-    background: #fff7ed;
+    background: var(--primary-50);
     color: var(--primary-700);
     font-weight: 700;
     border-color: transparent;
-    box-shadow: inset 2px 0 0 var(--primary-600, #ea580c);
+    box-shadow: inset 2px 0 0 var(--primary-600);
 }
 .start-panel-mobile-back {
     display: none;
@@ -598,15 +650,19 @@ body.layout-top main {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: 8px;
+    border: 1px solid transparent;
     color: #64748b;
     font-size: 17px;
     text-decoration: none;
-    transition: background-color 0.12s ease, color 0.12s ease;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
 .start-menu-pinned-item:hover {
-    background: #f1f5f9;
-    color: var(--primary-600, #ea580c);
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: var(--primary-600);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.06);
 }
 .start-menu-group-title {
     min-height: 25px;
@@ -891,6 +947,57 @@ body.layout-top main {
     background: var(--primary-50);
     color: var(--primary-700);
     font-weight: 700;
+}
+.start-menu-item.is-kb-focus,
+.start-menu-subitem.is-kb-focus {
+    outline: 2px solid var(--primary-500, #ea580c);
+    outline-offset: -2px;
+    background: var(--primary-50);
+}
+.start-menu-pin-btn {
+    opacity: 0;
+    margin-left: auto;
+    padding: 3px 5px;
+    border-radius: 6px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1;
+    transition: opacity 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+.start-menu-item:hover .start-menu-pin-btn,
+.start-menu-subitem:hover .start-menu-pin-btn,
+.start-menu-pin-btn.is-pinned {
+    opacity: 1;
+}
+.start-menu-pin-btn.is-pinned {
+    color: var(--primary-600);
+}
+.start-menu-pin-btn:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--primary-700);
+}
+
+@keyframes corePopoverIn {
+    from { opacity: 0; transform: translateY(4px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.core-popover {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 14px;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(15, 23, 42, 0.03);
+    animation: corePopoverIn 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes dtSkeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+.dt-skeleton-bar {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: dtSkeletonShimmer 1.35s ease-in-out infinite;
 }
 
 /* Taskbar Flyout Panel */

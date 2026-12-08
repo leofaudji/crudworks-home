@@ -273,13 +273,13 @@ body.layout-sidebar .data-table tbody td:last-child {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.95rem 1.75rem;
+    padding: 0.72rem 1.5rem;
     border-bottom: 1px solid #f1f5f9;
-    background: #ffffff;
+    background: #fafbfc;
     margin-bottom: 0;
 }
 .dark .dt-toolbar {
-    background: #0f172a;
+    background: rgba(15, 23, 42, 0.85);
     border-bottom-color: #1e293b;
 }
 .dt-search-wrap {
@@ -299,18 +299,18 @@ body.layout-sidebar .data-table tbody td:last-child {
 }
 .dt-search-input {
     width: 100%;
-    padding: 0.35rem 1.75rem 0.35rem 1.85rem;
+    padding: 0.38rem 1.75rem 0.38rem 1.85rem;
     font-size: 0.75rem;
-    border-radius: 0.5rem;
+    border-radius: 0.625rem;
     border: 1px solid #e2e8f0;
-    background: #f8fafc;
+    background: #ffffff;
     color: #1e293b;
     outline: none;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .dt-search-input:focus {
     border-color: var(--primary-500);
-    background: #ffffff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color, #ea580c) 12%, transparent);
 }
 .dark .dt-search-input {
     background: #0f172a;

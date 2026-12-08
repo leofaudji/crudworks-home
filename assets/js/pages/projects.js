@@ -17,7 +17,7 @@ export async function init(container) {
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Proyek & Integrasi app-git</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Hubungkan proyek klien ke repositori Git dan sistem deployment server.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Progres proyek, repositori Git, dan deployment server.</p>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <a href="http://app-git.test" target="_blank" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm border border-slate-700 flex items-center gap-2 transition">
@@ -59,7 +59,7 @@ export async function init(container) {
             </div>
 
             <!-- Table Card -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="data-table w-full text-left text-sm border-collapse">
                         <thead>
@@ -289,7 +289,12 @@ async function loadProjects() {
     projects.forEach((p) => projectsById.set(Number(p.id), p));
 
     if (projects.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Tidak ada proyek yang terdaftar</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-git-branch-line',
+            title: 'Belum ada proyek terdaftar',
+            subtitle: 'Tambahkan proyek baru atau konversi dari penawaran yang disetujui.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-project')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"><i class="ri-add-line"></i><span>Tambah Proyek</span></button>`
+        })}</td></tr>`;
         paginationEl.innerHTML = '';
         return;
     }

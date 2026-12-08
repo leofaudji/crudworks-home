@@ -1,4 +1,4 @@
-﻿// assets/js/pages/accounting/coa-journals.js
+// assets/js/pages/accounting/coa-journals.js
 import { App } from '../../app.js';
 import { fetchCoa, exportDropdownHtml, bindExportDropdown } from './shared.js';
 
@@ -15,7 +15,7 @@ export async function renderCoa(cont) {
     };
 
     cont.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-base font-bold text-slate-900 dark:text-white">Daftar Bagan Akun (Chart of Accounts)</h2>
@@ -217,7 +217,7 @@ export async function renderJournals(cont) {
         const rows = res?.success ? (res.data || []) : [];
         lastJournals = rows;
         if (!rows.length) {
-            listEl.innerHTML = `<div class="p-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl text-center text-xs text-slate-400">Belum ada entri jurnal. Klik <b>Sinkronkan Transaksi ERP</b> untuk menarik data faktur, pembayaran &amp; pengeluaran.</div>`;
+            listEl.innerHTML = `<div class="p-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center text-xs text-slate-400">Belum ada entri jurnal. Klik <b>Sinkronkan Transaksi ERP</b> untuk menarik data faktur, pembayaran &amp; pengeluaran.</div>`;
             return;
         }
         listEl.innerHTML = rows.map(j => `
@@ -282,7 +282,7 @@ export async function renderJournals(cont) {
                     idx === 0 ? App.formatDate(j.tanggal) : '',
                     idx === 0 ? j.nomor_jurnal : '',
                     idx === 0 ? String(j.sumber_tipe || '').toUpperCase() : '',
-                    `${it.kode_akun} â€” ${it.nama_akun}` + (idx === 0 && j.deskripsi ? `\n(${j.deskripsi})` : ''),
+                    `${it.kode_akun} — ${it.nama_akun}` + (idx === 0 && j.deskripsi ? `\n(${j.deskripsi})` : ''),
                     Number(it.debit) > 0 ? App.formatIDR(it.debit) : '-',
                     Number(it.kredit) > 0 ? App.formatIDR(it.kredit) : '-'
                 ]);
@@ -291,7 +291,7 @@ export async function renderJournals(cont) {
         const pdfRes = await App.exportPdf({
             filename: `jurnal_umum_${new Date().toISOString().slice(0, 10)}.pdf`,
             title: 'LAPORAN JURNAL UMUM (GENERAL JOURNAL)',
-            subtitle: `Dicetak pada ${App.formatDate(new Date().toISOString().slice(0, 10))} Â· Total ${lastJournals.length} transaksi`,
+            subtitle: `Dicetak pada ${App.formatDate(new Date().toISOString().slice(0, 10))} · Total ${lastJournals.length} transaksi`,
             orientation: 'landscape',
             output,
             summaryCards: [
@@ -335,8 +335,9 @@ export async function renderJournals(cont) {
         }
     });
 
-    document.getElementById('btn-add-journal')?.addEventListener('click', () => {
-        const coaOpts = coaCache.filter(c => c.status === 'aktif').map(c => `<option value="${c.id}">${App.escapeHtml(c.kode_akun)} - ${App.escapeHtml(c.nama_akun)}</option>`).join('');
+    document.getElementById('btn-add-journal')?.addEventListener('click', async () => {
+        const coas = await fetchCoa();
+        const coaOpts = coas.filter(c => c.status === 'aktif').map(c => `<option value="${c.id}">${App.escapeHtml(c.kode_akun)} - ${App.escapeHtml(c.nama_akun)}</option>`).join('');
         App.openModal(`
             <div class="p-6 space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -378,7 +379,7 @@ export async function renderJournals(cont) {
             });
             const bal = Math.abs(td - tk) < 0.01 && td > 0;
             document.getElementById('jm-balance-bar').innerHTML = `
-                <span>Total Debit: <b>${App.formatIDR(td)}</b> Â· Total Kredit: <b>${App.formatIDR(tk)}</b></span>
+                <span>Total Debit: <b>${App.formatIDR(td)}</b> · Total Kredit: <b>${App.formatIDR(tk)}</b></span>
                 <span class="font-sans font-bold ${bal ? 'text-emerald-600' : 'text-rose-600'}">${bal ? 'BALANCE' : 'BELUM SEIMBANG'}</span>
             `;
         };

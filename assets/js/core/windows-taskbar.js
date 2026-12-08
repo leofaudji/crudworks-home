@@ -1,6 +1,7 @@
 // assets/js/core/windows-taskbar.js — Windows Taskbar, Start Menu & Layout Modes
 import { AuthState } from './auth.js';
 import { escapeHtml, toast } from './utils.js';
+import { bindTaskbarExtras, getStartPinnedUrls, isStartPinned, pushClosedTab, reopenClosedTab, toggleStartMenuPin, toggleTaskbarAutoHide } from './windows-taskbar-extras.js';
 
 class WindowsTaskbarMethods {
     initNavLayout() {
@@ -42,6 +43,7 @@ class WindowsTaskbarMethods {
             this.renderWindowsStartMenu();
             this._startTaskbarClock();
             this.syncUserToTaskbar();
+            bindTaskbarExtras(this);
         }
         this.updateLayoutDropdownChecks(mode);
     }
@@ -233,7 +235,8 @@ class WindowsTaskbarMethods {
         if (idx === -1) return;
 
         const wasActive = this.currentRoute === url;
-        this.openedWindowsTabs.splice(idx, 1);
+        const [closedTab] = this.openedWindowsTabs.splice(idx, 1);
+        if (closedTab) pushClosedTab(closedTab);
         try {
             sessionStorage.setItem('app_opened_tabs', JSON.stringify(this.openedWindowsTabs));
         } catch (_) {}
@@ -255,8 +258,8 @@ class WindowsTaskbarMethods {
         container.innerHTML = this.openedWindowsTabs.map((t) => {
             const isActive = cur === t.url;
             return `
-                <div class="taskbar-app-tab ${isActive ? 'active' : ''}">
-                    <a href="${escapeHtml(t.url)}" class="taskbar-app-btn ${isActive ? 'active' : ''}" title="${escapeHtml(t.nama)}">
+                <div class="taskbar-app-tab ${isActive ? 'active' : ''}" data-tab-url="${escapeHtml(t.url)}" draggable="true">
+                    <a href="${escapeHtml(t.url)}" draggable="false" class="taskbar-app-btn ${isActive ? 'active' : ''}" title="${escapeHtml(t.nama)} (Seret untuk urutkan • Klik kanan untuk opsi)">
                         <i class="${escapeHtml(t.icon || 'ri-window-line')} text-sm flex-shrink-0"></i>
                         <span class="hidden sm:inline max-w-[130px] truncate text-xs font-semibold">${escapeHtml(t.nama)}</span>
                     </a>
@@ -288,18 +291,20 @@ class WindowsTaskbarMethods {
         const itemsContainer = document.getElementById('start-menu-items');
         if (!itemsContainer) return;
 
-        // Pinned Apps
+        // Pinned Apps (personal per user via localStorage)
         if (pinnedGrid) {
-            const pinnedTargets = ['#/dashboard', '#/transaksi', '#/modal', '#/bagi-hasil'];
+            const pinnedTargets = getStartPinnedUrls(this._flatMenuItems);
             const pinnedItems = pinnedTargets
                 .map((url) => this._flatMenuItems.find((m) => m.url === url))
                 .filter(Boolean);
 
-            pinnedGrid.innerHTML = pinnedItems.map((m) => `
-                <a href="${escapeHtml(m.url)}" onclick="App.toggleStartMenu(false)" class="start-menu-pinned-item" title="${escapeHtml(m.nama)}" aria-label="${escapeHtml(m.nama)}">
-                    <i class="${escapeHtml(m.icon)}"></i>
-                </a>
-            `).join('');
+            pinnedGrid.innerHTML = pinnedItems.length > 0
+                ? pinnedItems.map((m) => `
+                    <a href="${escapeHtml(m.url)}" onclick="App.toggleStartMenu(false)" class="start-menu-pinned-item" title="${escapeHtml(m.nama)}" aria-label="${escapeHtml(m.nama)}">
+                        <i class="${escapeHtml(m.icon)}"></i>
+                    </a>
+                `).join('')
+                : '<span class="text-[11px] text-slate-400">Arahkan kursor ke menu lalu klik ikon pin untuk menyematkan.</span>';
         }
 
         const recentContainer = document.getElementById('start-menu-recent');
@@ -333,12 +338,18 @@ class WindowsTaskbarMethods {
         if (q) {
             const matched = this._flatMenuItems.filter((m) => m.nama.toLowerCase().includes(q) || m.section.toLowerCase().includes(q));
             itemsContainer.innerHTML = matched.length > 0
-                ? `<div class="start-menu-main-items space-y-1">${matched.map((m) => `
+                ? `<div class="start-menu-main-items space-y-1">${matched.map((m) => {
+                    const pinned = isStartPinned(m.url, this._flatMenuItems);
+                    return `
                     <a href="${escapeHtml(m.url)}" data-url="${escapeHtml(m.url)}" onclick="App.toggleStartMenu(false)" class="start-menu-item ${this.currentRoute === m.url ? 'active' : ''}">
                         <span class="start-menu-icon"><i class="${escapeHtml(m.icon)}"></i></span>
                         <span class="flex-1 truncate">${escapeHtml(m.nama)}</span>
                         <span class="text-[10px] text-slate-400 uppercase font-mono">${escapeHtml(m.section)}</span>
-                    </a>`).join('')}</div>`
+                        <button type="button" onclick="App.toggleStartPin('${escapeHtml(m.url)}', event)" class="start-menu-pin-btn ${pinned ? 'is-pinned' : ''}" title="${pinned ? 'Lepas sematan' : 'Sematkan ke Start Menu'}">
+                            <i class="${pinned ? 'ri-pushpin-fill' : 'ri-pushpin-line'}"></i>
+                        </button>
+                    </a>`;
+                }).join('')}</div>`
                 : `<div class="py-8 text-center text-xs text-slate-400">Tidak ditemukan modul untuk "${escapeHtml(searchQuery)}"</div>`;
             return;
         }
@@ -369,22 +380,32 @@ class WindowsTaskbarMethods {
                             <span>${escapeHtml(item.nama)}</span>
                         </div>
                         <div class="start-menu-subitems grid grid-cols-1 gap-1">
-                            ${item.children.map((sub) => `
+                            ${item.children.map((sub) => {
+                                const pinned = isStartPinned(sub.url, this._flatMenuItems);
+                                return `
                                 <a href="${escapeHtml(sub.url)}" data-url="${escapeHtml(sub.url)}" onclick="App.toggleStartMenu(false)"
                                    class="start-menu-subitem ${this.currentRoute === sub.url ? 'active' : ''}">
                                     <span class="start-submenu-icon"><i class="${escapeHtml(sub.icon || 'ri-arrow-right-s-line')}"></i></span>
-                                    <span class="truncate">${escapeHtml(sub.nama)}</span>
+                                    <span class="flex-1 truncate">${escapeHtml(sub.nama)}</span>
+                                    <button type="button" onclick="App.toggleStartPin('${escapeHtml(sub.url)}', event)" class="start-menu-pin-btn ${pinned ? 'is-pinned' : ''}" title="${pinned ? 'Lepas sematan' : 'Sematkan ke Start Menu'}">
+                                        <i class="${pinned ? 'ri-pushpin-fill' : 'ri-pushpin-line'}"></i>
+                                    </button>
                                 </a>
-                            `).join('')}
+                            `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
             } else if (item.url) {
+                const pinned = isStartPinned(item.url, this._flatMenuItems);
                 rightHtml += `
                     <a href="${escapeHtml(item.url)}" data-url="${escapeHtml(item.url)}" onclick="App.toggleStartMenu(false)"
                        class="start-menu-item mb-1 ${this.currentRoute === item.url ? 'active' : ''}">
                         <span class="start-menu-icon"><i class="${escapeHtml(item.icon)}"></i></span>
-                        <span class="truncate">${escapeHtml(item.nama)}</span>
+                        <span class="flex-1 truncate">${escapeHtml(item.nama)}</span>
+                        <button type="button" onclick="App.toggleStartPin('${escapeHtml(item.url)}', event)" class="start-menu-pin-btn ${pinned ? 'is-pinned' : ''}" title="${pinned ? 'Lepas sematan' : 'Sematkan ke Start Menu'}">
+                            <i class="${pinned ? 'ri-pushpin-fill' : 'ri-pushpin-line'}"></i>
+                        </button>
                     </a>
                 `;
             }
@@ -526,6 +547,18 @@ class WindowsTaskbarMethods {
 
     filterStartMenu(val) {
         this.renderWindowsStartMenu(val);
+    }
+
+    toggleStartPin(url, event) {
+        toggleStartMenuPin(this, url, event);
+    }
+
+    reopenClosedTab() {
+        reopenClosedTab(this);
+    }
+
+    toggleTaskbarAutoHide() {
+        toggleTaskbarAutoHide();
     }
 
     // ===== Preferences (Density, Grid Style, Font Size, Date/Number Formats, Theme) =====

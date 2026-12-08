@@ -749,6 +749,19 @@ export function getDefaultPerPage(fallback = 15) {
     return fallback;
 }
 
+export function tableSkeletonHtml(cols = 6, rows = 5) {
+    const widths = ['w-24', 'w-36', 'w-28', 'w-20', 'w-16', 'w-14'];
+    return Array.from({ length: Math.max(1, rows) }).map(() => `
+        <tr aria-hidden="true">
+            ${Array.from({ length: Math.max(1, cols) }).map((_, idx) => `
+                <td class="py-3.5 px-4">
+                    <div class="dt-skeleton-bar h-3.5 ${widths[idx % widths.length]} rounded-md"></div>
+                </td>
+            `).join('')}
+        </tr>
+    `).join('');
+}
+
 if (typeof window !== 'undefined') {
     window.openWhatsAppReceipt = openWhatsAppReceipt;
     window.openWhatsAppInvoiceReminder = openWhatsAppInvoiceReminder;

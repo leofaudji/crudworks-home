@@ -56,8 +56,8 @@ export async function init(container) {
         <div class="space-y-6 animate-fadeIn">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Tiket &amp; Log Aktivitas Support</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Kelola laporan kendala klien, catat log penanganan teknis, dan pisahkan layanan SLA vs pekerjaan berbayar.</p>
+                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Tiket &amp; Support Klien</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Laporan kendala klien, log teknis, dan status SLA.</p>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-auto">
                     <button type="button" id="btn-export-tickets-csv" class="px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition">
@@ -151,7 +151,7 @@ export async function init(container) {
                                 </tr>
                             </thead>
                             <tbody id="tickets-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr><td colspan="7" class="py-12 text-center text-slate-400"><i class="ri-loader-4-line text-2xl animate-spin"></i></td></tr>
+                                ${App.tableSkeletonHtml(7, 5)}
                             </tbody>
                         </table>
                     </div>
@@ -199,10 +199,24 @@ export async function init(container) {
         renderTicketSplitDetail('tkt-split-panel', m[1], loadTickets);
     });
 
+    App.restoreStateFromUrl(state, {
+        q: { stateKey: 'search', elId: 'tkt-search' },
+        status: { stateKey: 'status', elId: 'tkt-filter-status' },
+        kategori: { stateKey: 'kategori', elId: 'tkt-filter-kategori' },
+        cakupan: { stateKey: 'cakupan', elId: 'tkt-filter-cakupan' }
+    });
+
     await loadTickets();
 }
 
 async function loadTickets() {
+    App.syncHashParams({
+        q: state.search,
+        status: state.status,
+        kategori: state.kategori,
+        cakupan: state.cakupan,
+        page: state.page
+    });
     const tbody = document.getElementById('tickets-tbody');
     const pagEl = document.getElementById('tickets-pagination');
     let ep = `tickets?page=${state.page}&per_page=${state.perPage}`;
@@ -229,7 +243,12 @@ async function loadTickets() {
     const p = res.pagination || { page: 1, total: rows.length, total_pages: 1 };
 
     if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Belum ada tiket atau laporan support klien</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-customer-service-2-line',
+            title: 'Belum ada tiket support',
+            subtitle: 'Tiket kendala dari Portal Klien atau input internal akan muncul di sini.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-new-ticket')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"><i class="ri-add-line"></i><span>Catat Tiket Baru</span></button>`
+        })}</td></tr>`;
         pagEl.innerHTML = '';
         return;
     }

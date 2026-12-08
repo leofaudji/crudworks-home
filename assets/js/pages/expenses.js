@@ -21,38 +21,38 @@ export async function init(container) {
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Beban & Pengeluaran Operasional</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pencatatan biaya server cloud, lisensi software, subkontraktor, dan project costing.</p>
+                    <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Beban &amp; Pengeluaran</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Biaya cloud, lisensi, subkontraktor, dan operasional.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="btn-export-expenses-csv" class="px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                        <i class="ri-download-2-line text-emerald-600"></i>
+                        <i class="ri-download-2-line text-slate-400"></i>
                         <span>Ekspor CSV</span>
                     </button>
-                    <button id="btn-add-expense" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm shadow-primary-500/20 transition">
+                    <button id="btn-add-expense" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
                         <i class="ri-add-line text-base"></i>
                         <span>Catat Pengeluaran</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="expense-kpis">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-2xl shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Beban Bulan Ini</span>
-                    <div id="kpi-exp-month" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1.5">Rp 0</div>
+            <!-- Calm Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden" id="expense-kpis">
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Beban Bulan Ini</span>
+                    <div id="kpi-exp-month" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1">Rp 0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-2xl shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Beban Tahun Berjalan</span>
-                    <div id="kpi-exp-year" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1.5">Rp 0</div>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Beban Tahun Berjalan</span>
+                    <div id="kpi-exp-year" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1">Rp 0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-2xl shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Beban Terfilter</span>
-                    <div id="kpi-exp-filtered" class="text-xl font-black font-mono text-rose-600 mt-1.5">Rp 0</div>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Terfilter</span>
+                    <div id="kpi-exp-filtered" class="text-xl font-black font-mono text-rose-600 mt-1">Rp 0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 rounded-2xl shadow-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Transaksi</span>
-                    <div id="kpi-exp-count" class="text-xl font-black font-mono text-primary-600 mt-1.5">0 Transaksi</div>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Transaksi</span>
+                    <div id="kpi-exp-count" class="text-xl font-black font-mono text-slate-800 dark:text-slate-100 mt-1">0 Transaksi</div>
                 </div>
             </div>
 
@@ -95,7 +95,7 @@ export async function init(container) {
                             </tr>
                         </thead>
                         <tbody id="expense-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 font-sans">
-                            <tr><td colspan="8" class="py-12 text-center text-slate-400">Memuat data pengeluaran...</td></tr>
+                            ${App.tableSkeletonHtml(8, 5)}
                         </tbody>
                     </table>
                 </div>
@@ -240,6 +240,14 @@ export async function init(container) {
         loadExpenses();
     });
 
+    App.restoreStateFromUrl(state, {
+        q: { stateKey: 'search', elId: 'filter-exp-search' },
+        cat: { stateKey: 'category_id', elId: 'filter-exp-cat' },
+        project: { stateKey: 'project_id', elId: 'filter-exp-project' },
+        start: { stateKey: 'start_date', elId: 'filter-exp-start' },
+        end: { stateKey: 'end_date', elId: 'filter-exp-end' }
+    });
+
     // Initial load
     await Promise.all([loadExpenseSummary(), loadExpenses()]);
 }
@@ -295,6 +303,14 @@ async function loadExpenseSummary() {
 }
 
 async function loadExpenses() {
+    App.syncHashParams({
+        q: state.search,
+        cat: state.category_id,
+        project: state.project_id,
+        start: state.start_date,
+        end: state.end_date,
+        page: state.page
+    });
     const tbody = document.getElementById('expense-tbody');
     const fKpi = document.getElementById('kpi-exp-filtered');
     const cKpi = document.getElementById('kpi-exp-count');
@@ -320,7 +336,12 @@ async function loadExpenses() {
     if (cKpi) cKpi.textContent = `${pagination.total || 0} Transaksi`;
 
     if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-400">Tidak ada data pengeluaran yang sesuai filter</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8">${App.emptyStateHtml({
+            icon: 'ri-hand-coin-line',
+            title: 'Belum ada catatan pengeluaran',
+            subtitle: 'Catat biaya operasional atau ubah filter tanggal/kategori.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-expense')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"><i class="ri-add-line"></i><span>Catat Pengeluaran</span></button>`
+        })}</td></tr>`;
         renderPagination(pagination);
         return;
     }

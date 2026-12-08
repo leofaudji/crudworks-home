@@ -89,12 +89,7 @@ export async function init(container) {
                             </tr>
                         </thead>
                         <tbody id="invoices-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr>
-                                <td colspan="7" class="py-12 text-center text-slate-400">
-                                    <i class="ri-loader-4-line text-2xl animate-spin mb-2 inline-block"></i>
-                                    <div>Memuat data faktur...</div>
-                                </td>
-                            </tr>
+                            ${App.tableSkeletonHtml(7, 5)}
                         </tbody>
                     </table>
                 </div>
@@ -384,6 +379,20 @@ export async function init(container) {
         document.getElementById(id).addEventListener('input', calculateFormTotals);
     });
 
+    App.restoreStateFromUrl(state, {
+        q: { stateKey: 'search', elId: 'invoice-search' },
+        status: 'status',
+        client_id: 'clientId'
+    });
+    if (state.status) {
+        document.querySelectorAll('.status-pill').forEach(b => {
+            const isMatch = b.getAttribute('data-status') === state.status;
+            b.className = isMatch
+                ? 'status-pill px-4 py-2 rounded-xl border transition bg-primary-600 text-white border-primary-600 shadow-sm'
+                : 'status-pill px-4 py-2 rounded-xl border transition bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800';
+        });
+    }
+
     loadInvoices();
 }
 
@@ -418,6 +427,7 @@ function renderServicesDatalist() {
 }
 
 async function loadInvoices() {
+    App.syncHashParams({ status: state.status, q: state.search, client_id: state.clientId, page: state.page });
     const tbody = document.getElementById('invoices-tbody');
     const paginationEl = document.getElementById('invoices-pagination');
 

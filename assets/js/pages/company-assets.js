@@ -35,12 +35,9 @@ export async function init(container) {
             <!-- Header Section -->
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
-                        <i class="ri-cloud-line text-primary-600 dark:text-primary-400"></i>
-                        Aset & Langganan Cloud
-                    </h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        Pencatatan infrastruktur server VPS, cloud storage, nama domain, lisensi SaaS, dan jadwal perpanjangan ke pihak luar.
+                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Aset &amp; Cloud Internal</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Inventaris server VPS, domain, lisensi, dan jadwal perpanjangan.
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">

@@ -1,4 +1,4 @@
-﻿// assets/js/pages/accounting/shared.js
+// assets/js/pages/accounting/shared.js
 import { App } from '../../app.js';
 let coaCache = [];
 
@@ -15,7 +15,7 @@ export function exportDropdownHtml(prefix) {
                 class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-primary-600 dark:hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition">
                 <i class="ri-download-2-line"></i><span>Ekspor</span><i class="ri-arrow-down-s-line"></i>
             </button>
-            <div id="${prefix}-export-menu" class="hidden absolute right-0 mt-1.5 w-44 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200/80 dark:border-slate-800 py-1.5 z-40">
+            <div id="${prefix}-export-menu" class="core-popover hidden absolute right-0 mt-1.5 w-44 py-1.5 z-40">
                 <button type="button" id="${prefix}-preview-pdf" class="w-full px-3.5 py-2 text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2">
                     <i class="ri-eye-line text-primary-600"></i><span>Pratinjau PDF</span>
                 </button>

@@ -24,7 +24,12 @@ function _bindTableActionMenuGlobalEvents() {
             closeTableActionMenu();
         }
     });
-    window.addEventListener('scroll', () => closeTableActionMenu(), true);
+    window.addEventListener('scroll', (e) => {
+        if (e.target && typeof e.target.closest === 'function' && (e.target.closest('[data-table-action-menu]') || e.target.closest('[data-table-action-submenu]'))) {
+            return;
+        }
+        closeTableActionMenu();
+    }, true);
     window.addEventListener('resize', () => closeTableActionMenu());
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeTableActionMenu();
@@ -52,7 +57,7 @@ export function toggleTableActionMenu(btn, event, items = []) {
     if (!Array.isArray(items) || items.length === 0) return;
 
     const menu = document.createElement('div');
-    menu.className = 'fixed z-[105] min-w-[205px] max-w-[265px] max-h-[calc(100vh-96px)] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl p-1.5 space-y-0.5 text-xs text-slate-700 dark:text-slate-200 transition-opacity duration-150 backdrop-blur-md bg-white/95 dark:bg-slate-900/95';
+    menu.className = 'core-popover fixed z-[105] min-w-[205px] max-w-[265px] max-h-[calc(100vh-96px)] overflow-y-auto p-1.5 space-y-0.5 text-xs text-slate-700 dark:text-slate-200';
     menu.setAttribute('data-table-action-menu', 'true');
     menu._triggerBtn = btn;
 

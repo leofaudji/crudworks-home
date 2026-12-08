@@ -49,30 +49,30 @@ export async function init(container) {
         <div class="space-y-6 animate-fadeIn">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kontrak & SPK Digital</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">Kelola Surat Perjanjian Kerja (SPK/PKS) dan pengesahan tanda tangan digital klien via Portal.</p>
+                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Kontrak &amp; SPK Digital</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Surat perjanjian kerja dan pengesahan digital klien.</p>
                 </div>
-                <button id="btn-add-contract" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm self-start sm:self-auto">
+                <button id="btn-add-contract" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 self-start sm:self-auto">
                     <i class="ri-add-line text-sm"></i><span>Buat SPK Baru</span>
                 </button>
             </div>
 
-            <!-- KPI Strip -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Total SPK</div>
+            <!-- Calm Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div class="p-4">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total SPK</div>
                     <div id="kpi-spk-total" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Draft</div>
-                    <div id="kpi-spk-draft" class="text-2xl font-black font-mono text-slate-600 dark:text-slate-300 mt-1">0</div>
+                <div class="p-4">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Draft</div>
+                    <div id="kpi-spk-draft" class="text-2xl font-black font-mono text-slate-700 dark:text-slate-200 mt-1">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Menunggu TTD</div>
+                <div class="p-4">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Menunggu TTD</div>
                     <div id="kpi-spk-sent" class="text-2xl font-black font-mono text-amber-600 mt-1">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Ditandatangani</div>
+                <div class="p-4">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ditandatangani</div>
                     <div id="kpi-spk-signed" class="text-2xl font-black font-mono text-emerald-600 mt-1">0</div>
                 </div>
             </div>

@@ -42,7 +42,7 @@ export async function renderTrialBalance(cont) {
         }
 
         body.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
                     <table class="data-table w-full text-left text-xs border-collapse">
                         <thead>
@@ -145,7 +145,7 @@ export async function renderPeriodClosing(cont) {
     const curMonth = new Date().toISOString().slice(0, 7);
     cont.innerHTML = `
         <div class="space-y-5">
-            <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl flex flex-wrap items-center justify-between gap-4">
+            <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base font-bold text-slate-900 dark:text-white">Tutup Buku &amp; Penguncian Periode</h2>
                     <p class="text-xs text-slate-500">Menutup periode akan mengunci entri jurnal di bulan tersebut &amp; memindahkan saldo Pendapatan/Beban ke Laba Ditahan (3201).</p>
@@ -157,7 +157,7 @@ export async function renderPeriodClosing(cont) {
                     </button>
                 </div>
             </div>
-            <div id="pc-list" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm"></div>
+            <div id="pc-list" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"></div>
         </div>
     `;
 
@@ -189,7 +189,7 @@ export async function renderPeriodClosing(cont) {
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${r.status === 'closed' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${r.status === 'closed' ? 'TERKUNCI (CLOSED)' : 'TERBUKA (OPEN)'}</span>
                             </td>
                             <td class="py-3.5 px-6 font-mono text-primary-600">${App.escapeHtml(r.closing_journal_no || '-')}</td>
-                            <td class="py-3.5 px-6 text-slate-500">${App.escapeHtml(r.closed_by_name || '-')} ${r.closed_at ? `Â· ${App.formatDateTime(r.closed_at)}` : ''}</td>
+                            <td class="py-3.5 px-6 text-slate-500">${App.escapeHtml(r.closed_by_name || '-')} ${r.closed_at ? `· ${App.formatDateTime(r.closed_at)}` : ''}</td>
                             <td class="py-3.5 px-6 text-right">
                                 ${r.status === 'closed' ? `<button type="button" onclick="window.reopenPeriod('${App.escapeHtml(r.periode)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Buka Kembali</button>` : ''}
                             </td>

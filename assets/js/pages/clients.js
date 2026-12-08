@@ -1,4 +1,4 @@
-// assets/js/pages/clients.js â€” Manajemen Pelanggan & Pipeline CRM Prospek
+// assets/js/pages/clients.js — Manajemen Pelanggan & Pipeline CRM Prospek
 import { App } from '../app.js';
 import { loadKanban, registerCrmHandlers } from '../core/clients-crm.js';
 
@@ -74,12 +74,7 @@ export async function init(container) {
                                 </tr>
                             </thead>
                             <tbody id="clients-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr>
-                                    <td colspan="7" class="py-12 text-center text-slate-400">
-                                        <i class="ri-loader-4-line text-2xl animate-spin mb-2 inline-block"></i>
-                                        <div>Memuat data pelanggan...</div>
-                                    </td>
-                                </tr>
+                                ${App.tableSkeletonHtml(7, 5)}
                             </tbody>
                         </table>
                     </div>
@@ -338,6 +333,11 @@ export async function init(container) {
         loadClients();
     });
 
+    App.restoreStateFromUrl(state, {
+        q: { stateKey: 'search', elId: 'client-search' },
+        status: { stateKey: 'status', elId: 'client-filter-status' }
+    });
+
     loadClients();
 }
 
@@ -364,6 +364,7 @@ function switchView(view) {
 }
 
 async function loadClients() {
+    App.syncHashParams({ q: state.search, status: state.status, page: state.page });
     const tbody = document.getElementById('clients-tbody');
     const paginationEl = document.getElementById('clients-pagination');
 
@@ -843,7 +844,7 @@ window.printClientStatement = async (clientId) => {
         const pdfRes = await App.generateClientStatementPdf(res.data, 'bloburl');
         if (pdfRes?.blobUrl) {
             App.openPdfModal({
-                title: `Rekening Koran â€” ${res.data.client?.nama_perusahaan || ''}`,
+                title: `Rekening Koran — ${res.data.client?.nama_perusahaan || ''}`,
                 filename: pdfRes.filename,
                 blobUrl: pdfRes.blobUrl
             });

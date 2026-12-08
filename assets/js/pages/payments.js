@@ -341,6 +341,7 @@ function renderHistoryTab(container) {
         }, 300);
     });
 
+    App.restoreStateFromUrl(state, { q: { stateKey: 'search', elId: 'payment-search' } });
     loadPayments();
 }
 
@@ -583,6 +584,7 @@ async function loadPaymentMethods() {
 }
 
 async function loadPayments() {
+    App.syncHashParams({ q: state.search, page: state.page });
     const tbody = document.getElementById('payments-tbody');
     const paginationEl = document.getElementById('payments-pagination');
     if (!tbody) return;

@@ -102,6 +102,7 @@ function _buildTableKey(table) {
     const route = (window.location.hash || '#/dashboard').split('?')[0];
     if (custom) return `${route}::${custom}`;
     const thTexts = Array.from(table.querySelectorAll('thead tr:first-child th'))
+        .filter(th => !_isBulkCell(th))
         .map(th => _normalizeText(th.textContent).slice(0, 18))
         .join('|');
     return `${route}::${thTexts}`;
@@ -137,21 +138,36 @@ function _clearPrefs(key) {
     } catch (_) {}
 }
 
+function _isBulkCell(cell) {
+    return !!(cell?.classList?.contains('bulk-th-check') || cell?.classList?.contains('bulk-td-check'));
+}
+
 function _tagOriginalColumns(table, colCount) {
     const theadRow = table.querySelector('thead tr:first-child');
     if (theadRow) {
         // Tag TH hanya jika belum pernah ditag, agar indeks kolom asli tidak tertimpa saat reorder
-        Array.from(theadRow.children).forEach((th, idx) => {
-            if (th.dataset.dtOrigCol === undefined) {
-                th.dataset.dtOrigCol = String(idx);
+        let origIdx = 0;
+        Array.from(theadRow.children).forEach((th) => {
+            if (_isBulkCell(th)) {
+                th.dataset.dtOrigCol = '-1';
+                th.dataset.nosort = '1';
+                return;
             }
+            if (th.dataset.dtOrigCol === undefined) {
+                th.dataset.dtOrigCol = String(origIdx);
+            }
+            origIdx++;
         });
     }
     table.querySelectorAll('tbody tr, tfoot tr').forEach((tr) => {
-        if (tr.children.length === colCount && !tr.querySelector('[colspan]')) {
-            const cells = Array.from(tr.children);
+        const allCells = Array.from(tr.children);
+        const cells = allCells.filter(c => !_isBulkCell(c));
+        allCells.forEach((c) => {
+            if (_isBulkCell(c)) c.dataset.dtOrigCol = '-1';
+        });
+        if (cells.length === colCount && !tr.querySelector('[colspan]')) {
             // Tandai sel data baru yang belum memiliki data-dt-orig-col
-            const alreadyTagged = cells.every(td => td.dataset.dtOrigCol !== undefined);
+            const alreadyTagged = cells.every(td => td.dataset.dtOrigCol !== undefined && td.dataset.dtOrigCol !== '-1');
             if (!alreadyTagged) {
                 cells.forEach((td, idx) => {
                     td.dataset.dtOrigCol = String(idx);
@@ -197,13 +213,16 @@ function _applyColumnLayout(table, state) {
     }
 
     const reorderRow = (tr) => {
-        const cells = Array.from(tr.children);
+        const allCells = Array.from(tr.children);
+        const bulkCells = allCells.filter(_isBulkCell);
+        const cells = allCells.filter(c => !_isBulkCell(c));
         if (cells.length !== colCount) return;
         const byOrig = new Map();
         cells.forEach((c) => {
             if (c.dataset.dtOrigCol !== undefined) byOrig.set(Number(c.dataset.dtOrigCol), c);
         });
         if (byOrig.size !== colCount) return;
+        bulkCells.forEach((c) => tr.appendChild(c));
         state.order.forEach((origIdx) => {
             const cell = byOrig.get(origIdx);
             if (cell) tr.appendChild(cell);
@@ -224,11 +243,13 @@ function _applyColumnLayout(table, state) {
 
     // Visibility & Widths
     const hiddenSet = new Set(state.hidden);
+    const hasBulkCol = !!headRow?.querySelector('.bulk-th-check');
     const applyCellsVisWidth = (tr) => {
-        const cells = Array.from(tr.children);
+        const allCells = Array.from(tr.children);
+        const cells = allCells.filter(c => !_isBulkCell(c));
         if (cells.length !== colCount) {
-            if (cells.length === 1 && cells[0].hasAttribute('colspan')) {
-                cells[0].setAttribute('colspan', String(Math.max(1, colCount - state.hidden.length)));
+            if (allCells.length === 1 && allCells[0].hasAttribute('colspan')) {
+                allCells[0].setAttribute('colspan', String(Math.max(1, (colCount - state.hidden.length) + (hasBulkCol ? 1 : 0))));
             }
             return;
         }
@@ -256,7 +277,7 @@ function _applySort(table, state) {
     if (!tbody) return;
     const colCount = state.columns.length;
     const allRows = Array.from(tbody.children).filter(r => r.dataset.dtEmptyRow !== '1');
-    const sortableRows = allRows.filter(r => r.children.length === colCount && !r.querySelector('[colspan]'));
+    const sortableRows = allRows.filter(r => Array.from(r.children).filter(c => !_isBulkCell(c)).length === colCount && !r.querySelector('[colspan]'));
     const pinnedRows = allRows.filter(r => !sortableRows.includes(r));
 
     // Store initial DOM index once so sort reset restores original order
@@ -617,7 +638,7 @@ function _bindHeaderInteractions(table, state, tableKey, chromeHooks) {
         // Click column header to sort (ASC -> DESC -> NONE)
         th.addEventListener('click', (e) => {
             if (wasJustDragging) { wasJustDragging = false; return; }
-            if (e.target.closest('.dt-resize-handle') || resizingCol) return;
+            if (e.target.closest('.dt-resize-handle') || e.target.closest('input, button, select, a, label') || resizingCol) return;
             if (!colMeta.sortable) return;
             if (state.sort.origCol !== origIdx) {
                 state.sort = { origCol: origIdx, dir: 'asc' };
@@ -740,7 +761,7 @@ export function enhanceTable(table) {
     if (!table || table.dataset.dtInit === '1' || table.dataset.dt === 'off') return;
     const headRow = table.querySelector('thead tr:first-child');
     if (!headRow) return;
-    const headerCells = Array.from(headRow.children).filter(el => el.tagName === 'TH');
+    const headerCells = Array.from(headRow.children).filter(el => el.tagName === 'TH' && !_isBulkCell(el));
     if (headerCells.length < 2) return;
     if (headerCells.some(th => Number(th.getAttribute('colspan') || 1) > 1)) return;
 
@@ -768,7 +789,7 @@ export function enhanceTable(table) {
         return {
             origCol: idx,
             label,
-            sortable: !_isActionHeader(label) && th.dataset.nosort !== '1'
+            sortable: !_isActionHeader(label) && th.dataset.nosort !== '1' && !th.querySelector('input[type="checkbox"]')
         };
     });
 

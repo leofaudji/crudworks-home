@@ -43,7 +43,7 @@ export async function init(container) {
             </div>
 
             <!-- Filter Controls Bar -->
-            <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-wrap items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold uppercase text-slate-500">Mode Analisis:</span>
@@ -84,90 +84,78 @@ export async function init(container) {
                 </div>
             </div>
 
-            <!-- Top KPI Cards Overview (5 cards) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Top KPI Metric Strip (5 metrics) -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
                 <!-- KPI 1: Realisasi Kas Masuk -->
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        <span>Pendapatan Kas Masuk</span>
-                        <i class="ri-arrow-down-circle-line text-emerald-500 text-base"></i>
-                    </div>
-                    <div id="pl-kpi-rev" class="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">Rp 0</div>
-                    <div id="pl-sub-rev" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 font-mono truncate">
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pendapatan Kas Masuk</div>
+                    <div id="pl-kpi-rev" class="text-xl sm:text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1.5">Rp 0</div>
+                    <div id="pl-sub-rev" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono truncate">
                         Tagihan Terbit: Rp 0
                     </div>
                 </div>
 
                 <!-- KPI 2: Beban Operasional Riil -->
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        <span>Beban Operasional</span>
-                        <i class="ri-arrow-up-circle-line text-rose-500 text-base"></i>
-                    </div>
-                    <div id="pl-kpi-exp" class="text-2xl font-black font-mono text-rose-600 dark:text-rose-400">Rp 0</div>
-                    <div id="pl-sub-exp" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 font-mono truncate">
-                        Server & Cloud: Rp 0
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Beban Operasional</div>
+                    <div id="pl-kpi-exp" class="text-xl sm:text-2xl font-black font-mono text-rose-600 dark:text-rose-400 mt-1.5">Rp 0</div>
+                    <div id="pl-sub-exp" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono truncate">
+                        Server &amp; Cloud: Rp 0
                     </div>
                 </div>
 
                 <!-- KPI 3: Estimasi Biaya Aset & Cloud -->
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        <span>Estimasi Biaya Aset</span>
-                        <i class="ri-cloud-line text-sky-500 text-base"></i>
-                    </div>
-                    <div id="pl-kpi-asset" class="text-2xl font-black font-mono text-sky-600 dark:text-sky-400">Rp 0</div>
-                    <div id="pl-sub-asset" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 font-mono truncate">
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Estimasi Biaya Aset</div>
+                    <div id="pl-kpi-asset" class="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white mt-1.5">Rp 0</div>
+                    <div id="pl-sub-asset" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono truncate">
                         Setahun: Rp 0 (0 aset)
                     </div>
                 </div>
 
                 <!-- KPI 4: Laba Bersih Operasional -->
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        <span>Laba Bersih</span>
-                        <span id="pl-badge-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 uppercase">SURPLUS</span>
+                <div class="p-4 sm:p-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Laba Bersih</span>
+                        <span id="pl-badge-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60 uppercase">SURPLUS</span>
                     </div>
-                    <div id="pl-kpi-net" class="text-2xl font-black font-mono text-slate-900 dark:text-white">Rp 0</div>
-                    <div id="pl-sub-net" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 font-mono truncate">
+                    <div id="pl-kpi-net" class="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white mt-1.5">Rp 0</div>
+                    <div id="pl-sub-net" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono truncate">
                         Kas Masuk - Beban
                     </div>
                 </div>
 
                 <!-- KPI 5: Margin Keuntungan Bersih -->
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                        <span>Net Profit Margin</span>
-                        <i class="ri-percent-line text-primary-500 text-base"></i>
-                    </div>
-                    <div id="pl-kpi-margin" class="text-2xl font-black font-mono text-primary-600 dark:text-primary-400">0%</div>
-                    <div id="pl-sub-margin" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 font-mono truncate">
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Net Profit Margin</div>
+                    <div id="pl-kpi-margin" class="text-xl sm:text-2xl font-black font-mono text-primary-600 dark:text-primary-400 mt-1.5">0%</div>
+                    <div id="pl-sub-margin" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono truncate">
                         Rasio Laba thd Kas Masuk
                     </div>
                 </div>
             </div>
 
-            <!-- Banner Rasio Beban Cloud vs Kas Masuk -->
-            <div class="p-6 bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-3xl shadow-md border border-slate-800 relative overflow-hidden">
-                <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <!-- Strip Rasio Beban Cloud vs Kas Masuk -->
+            <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
                     <div>
-                        <div class="text-xs uppercase font-bold tracking-wider text-indigo-300">Rasio Beban Infrastruktur Cloud</div>
-                        <div id="pl-banner-ratio" class="text-3xl font-black font-mono mt-1 text-white">0%</div>
-                        <div id="pl-banner-status" class="text-xs text-indigo-200 mt-1">
+                        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Rasio Beban Infrastruktur Cloud</div>
+                        <div id="pl-banner-ratio" class="text-2xl sm:text-3xl font-black font-mono mt-1 text-slate-900 dark:text-white">0%</div>
+                        <div id="pl-banner-status" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                             Memuat analisis beban aset...
                         </div>
                     </div>
                     <div class="md:col-span-2 space-y-2">
-                        <div class="flex justify-between text-xs font-mono text-indigo-200">
-                            <span>Estimasi Beban Aset Setahun: <b id="pl-banner-asset-yearly" class="text-white">Rp 0</b></span>
-                            <span>Pendapatan Kas Masuk: <b id="pl-banner-rev" class="text-emerald-400">Rp 0</b></span>
+                        <div class="flex flex-wrap justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
+                            <span>Estimasi Beban Aset Setahun: <b id="pl-banner-asset-yearly" class="text-slate-900 dark:text-white">Rp 0</b></span>
+                            <span>Pendapatan Kas Masuk: <b id="pl-banner-rev" class="text-emerald-600 dark:text-emerald-400">Rp 0</b></span>
                         </div>
-                        <div class="w-full bg-slate-800/80 rounded-full h-3.5 overflow-hidden flex border border-indigo-500/30">
+                        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-3 overflow-hidden flex border border-slate-200/80 dark:border-slate-700">
                             <div id="pl-bar-asset" class="bg-sky-500 h-full transition-all duration-500" style="width: 0%" title="Estimasi Aset/Cloud"></div>
                             <div id="pl-bar-exp" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%" title="Beban Operasional Lain"></div>
                             <div id="pl-bar-net" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%" title="Laba Bersih"></div>
                         </div>
-                        <div class="flex items-center gap-4 text-[11px] text-indigo-200">
+                        <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
                             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Biaya Aset/Cloud</span>
                             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Beban Lainnya</span>
                             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Laba Bersih</span>
@@ -342,7 +330,7 @@ function renderMonthlySubTab(container) {
     const { analisis_bulanan } = plCurrentData;
 
     container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                     <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
@@ -457,7 +445,7 @@ function renderYearlySubTab(container) {
     const { analisis_tahunan } = plCurrentData;
 
     container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                     <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
@@ -528,7 +516,7 @@ function renderProjectsSubTab(container) {
     const { profitabilitas_proyek } = plCurrentData;
 
     container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                     <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
@@ -603,7 +591,7 @@ function renderAssetsExpensesSubTab(container) {
     container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Left: Breakdown Beban Berdasarkan Kategori -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                     <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
                         <i class="ri-pie-chart-line text-indigo-500"></i>
@@ -618,7 +606,7 @@ function renderAssetsExpensesSubTab(container) {
             </div>
 
             <!-- Right: Komitmen Aset & Langganan Cloud Aktif -->
-            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs space-y-4">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div>
                         <h3 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">

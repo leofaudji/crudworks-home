@@ -81,6 +81,8 @@ export function attachBulkEmail({
     if (theadTr && !theadTr.querySelector('.bulk-th-check')) {
         const th = document.createElement('th');
         th.className = 'bulk-th-check py-3.5 pl-5 pr-2 w-10 text-center';
+        th.dataset.dtOrigCol = '-1';
+        th.dataset.nosort = '1';
         th.innerHTML = '<input type="checkbox" data-bulk-select-all="1" title="Pilih semua di halaman ini" aria-label="Pilih semua" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500 cursor-pointer">';
         theadTr.insertBefore(th, theadTr.firstChild);
     }
@@ -98,9 +100,13 @@ export function attachBulkEmail({
         if (!tr.querySelector('.bulk-td-check')) {
             const td = document.createElement('td');
             td.className = 'bulk-td-check py-3.5 pl-5 pr-2 w-10 text-center align-middle';
+            td.dataset.dtOrigCol = '-1';
             td.innerHTML = `<input type="checkbox" data-bulk-row-id="${App.escapeHtml(id)}" aria-label="Pilih baris ${App.escapeHtml(id)}" class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-primary-600 focus:ring-primary-500 cursor-pointer">`;
             tr.insertBefore(td, tr.firstChild);
         }
+        Array.from(tr.children).filter((c) => !c.classList.contains('bulk-td-check')).forEach((c, idx) => {
+            if (c.dataset.dtOrigCol === undefined) c.dataset.dtOrigCol = String(idx);
+        });
     });
 
     const card = tableEl.closest('.overflow-x-auto')?.parentElement || tableEl.parentElement;

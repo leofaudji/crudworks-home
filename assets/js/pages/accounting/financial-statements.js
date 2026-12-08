@@ -34,34 +34,34 @@ export async function renderIncomeStatement(cont) {
         const d = res.data;
         lastIsData = d;
 
-        const renderRows = (arr) => arr.map(r => `
+        const renderRows = (arr) => arr.length ? arr.map(r => `
             <div class="py-2.5 px-5 flex items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 last:border-0">
                 <span><span class="font-mono text-slate-400 mr-2">${App.escapeHtml(r.kode_akun)}</span><b>${App.escapeHtml(r.nama_akun)}</b></span>
                 <span class="font-mono font-bold">${App.formatIDR(r.saldo)}</span>
             </div>
-        `).join('');
+        `).join('') : '<div class="py-3 px-5 text-xs text-slate-400 italic">Tidak ada mutasi pada periode ini.</div>';
 
         body.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Total Pendapatan</div>
-                    <div class="text-lg font-extrabold font-mono text-emerald-600 mt-1">${App.formatIDR(d.total_pendapatan)}</div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Pendapatan</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">${App.formatIDR(d.total_pendapatan)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Total Beban</div>
-                    <div class="text-lg font-extrabold font-mono text-rose-600 mt-1">${App.formatIDR(d.total_beban)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Beban</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-rose-600 dark:text-rose-400 mt-1">${App.formatIDR(d.total_beban)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Laba / (Rugi) Bersih</div>
-                    <div class="text-lg font-extrabold font-mono ${Number(d.laba_bersih) >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600'} mt-1">${App.formatIDR(d.laba_bersih)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Laba / (Rugi) Bersih</div>
+                    <div class="text-lg sm:text-xl font-black font-mono ${Number(d.laba_bersih) >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'} mt-1">${App.formatIDR(d.laba_bersih)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Margin Laba</div>
-                    <div class="text-lg font-extrabold font-mono text-indigo-600 mt-1">${d.margin_persen}%</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Margin Laba</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-primary-600 dark:text-primary-400 mt-1">${d.margin_persen}%</div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                 <div class="px-5 py-3.5 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     I. Pendapatan Usaha
                 </div>
@@ -214,25 +214,25 @@ export async function renderCashFlowStatement(cont) {
         };
 
         body.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Saldo Kas Awal</div>
-                    <div class="text-lg font-extrabold font-mono mt-1">${App.formatIDR(d.opening_cash)}</div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Saldo Kas Awal</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-slate-900 dark:text-white mt-1">${App.formatIDR(d.opening_cash)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Arus Kas Operasional</div>
-                    <div class="text-lg font-extrabold font-mono mt-1">${App.formatIDR(d.operating.total)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Arus Kas Operasional</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-slate-900 dark:text-white mt-1">${App.formatIDR(d.operating.total)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Kenaikan / (Penurunan) Kas</div>
-                    <div class="text-lg font-extrabold font-mono mt-1">${App.formatIDR(d.net_cash_flow)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kenaikan / (Penurunan) Kas</div>
+                    <div class="text-lg sm:text-xl font-black font-mono ${Number(d.net_cash_flow) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} mt-1">${App.formatIDR(d.net_cash_flow)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Saldo Kas Akhir</div>
-                    <div class="text-lg font-extrabold font-mono text-primary-600 mt-1">${App.formatIDR(d.closing_cash)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Saldo Kas Akhir</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-primary-600 dark:text-primary-400 mt-1">${App.formatIDR(d.closing_cash)}</div>
                 </div>
             </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                 ${renderSec('I. Aktivitas Operasional', d.operating)}
                 ${renderSec('II. Aktivitas Investasi', d.investing)}
                 ${renderSec('III. Aktivitas Pendanaan', d.financing)}
@@ -359,26 +359,26 @@ export async function renderEquityStatement(cont) {
         lastEqData = d;
 
         body.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Ekuitas Awal</div>
-                    <div class="text-lg font-extrabold font-mono mt-1">${App.formatIDR(d.opening_equity)}</div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ekuitas Awal</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-slate-900 dark:text-white mt-1">${App.formatIDR(d.opening_equity)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Mutasi Modal / Ekuitas</div>
-                    <div class="text-lg font-extrabold font-mono mt-1">${App.formatIDR(d.period_capital_change)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Mutasi Modal / Ekuitas</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-slate-900 dark:text-white mt-1">${App.formatIDR(d.period_capital_change)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Laba / (Rugi) Periode</div>
-                    <div class="text-lg font-extrabold font-mono text-emerald-600 mt-1">${App.formatIDR(d.net_profit_period)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Laba / (Rugi) Periode</div>
+                    <div class="text-lg sm:text-xl font-black font-mono ${Number(d.net_profit_period) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} mt-1">${App.formatIDR(d.net_profit_period)}</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Ekuitas Akhir</div>
-                    <div class="text-lg font-extrabold font-mono text-primary-600 mt-1">${App.formatIDR(d.ending_equity)}</div>
+                <div class="p-4 sm:p-5">
+                    <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ekuitas Akhir</div>
+                    <div class="text-lg sm:text-xl font-black font-mono text-primary-600 dark:text-primary-400 mt-1">${App.formatIDR(d.ending_equity)}</div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
                 <table class="data-table w-full text-left text-xs border-collapse">
                     <thead>
                         <tr class="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase text-slate-500">
@@ -404,14 +404,14 @@ export async function renderEquityStatement(cont) {
                             <td class="py-3 px-6 font-sans font-semibold text-slate-800 dark:text-slate-100">Laba / (Rugi) Periode Berjalan</td>
                             <td class="py-3 px-6 text-right">${App.formatIDR(d.prev_unclosed_profit)}</td>
                             <td class="py-3 px-6 text-right">${App.formatIDR(d.net_profit_period)}</td>
-                            <td class="py-3 px-6 text-right font-bold">${App.formatIDR(d.prev_unclosed_profit + d.net_profit_period)}</td>
+                            <td class="py-3 px-6 text-right font-bold">${App.formatIDR(Number(d.prev_unclosed_profit || 0) + Number(d.net_profit_period || 0))}</td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr class="bg-slate-900 text-white font-mono font-extrabold text-xs">
                             <td colspan="2" class="py-3.5 px-6 font-sans">TOTAL EKUITAS AKHIR PERIODE</td>
                             <td class="py-3.5 px-6 text-right">${App.formatIDR(d.opening_equity)}</td>
-                            <td class="py-3.5 px-6 text-right">${App.formatIDR(d.period_capital_change + d.net_profit_period)}</td>
+                            <td class="py-3.5 px-6 text-right">${App.formatIDR(Number(d.period_capital_change || 0) + Number(d.net_profit_period || 0))}</td>
                             <td class="py-3.5 px-6 text-right">${App.formatIDR(d.ending_equity)}</td>
                         </tr>
                     </tfoot>

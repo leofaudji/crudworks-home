@@ -107,16 +107,16 @@ async function renderCashflowTaxReport(container, selectedYear = null) {
                     <div class="text-[11px] text-slate-500 mt-1">Termasuk est. recurring ${App.formatIDR(pk.estimasi_recurring_bulanan)}/bln</div>
                 </div>
                 <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Proyeksi Kas 31â€“60 Hari</div>
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Proyeksi Kas 31–60 Hari</div>
                     <div class="text-xl font-extrabold font-mono text-indigo-600 mt-1">${App.formatIDR(pk.hari_60)}</div>
                 </div>
                 <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">Proyeksi Kas 61â€“90 Hari</div>
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Proyeksi Kas 61–90 Hari</div>
                     <div class="text-xl font-extrabold font-mono text-slate-900 dark:text-white mt-1">${App.formatIDR(pk.hari_90)}</div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div>
                         <h3 class="font-bold text-slate-900 dark:text-white text-base">Rekap Pajak Keluaran Tahun ${tahun}</h3>
@@ -135,7 +135,7 @@ async function renderCashflowTaxReport(container, selectedYear = null) {
                             <button type="button" id="rep-tax-exp-btn" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-primary-600 text-white font-bold text-xs inline-flex items-center gap-1">
                                 <i class="ri-download-2-line"></i><span>Ekspor</span><i class="ri-arrow-down-s-line"></i>
                             </button>
-                            <div id="rep-tax-exp-menu" class="hidden absolute right-0 mt-1.5 w-44 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-40">
+                            <div id="rep-tax-exp-menu" class="core-popover hidden absolute right-0 mt-1.5 w-44 py-1.5 z-40">
                                 <button type="button" id="btn-tax-preview-pdf" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-eye-line text-primary-600"></i><span>Pratinjau PDF</span></button>
                                 <button type="button" id="btn-tax-download-pdf" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-file-pdf-2-line text-rose-600"></i><span>Unduh PDF</span></button>
                                 <button type="button" id="btn-export-tax-csv" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"><i class="ri-file-excel-2-line text-emerald-600"></i><span>Unduh CSV</span></button>
@@ -184,7 +184,14 @@ async function renderCashflowTaxReport(container, selectedYear = null) {
     const taxMenu = document.getElementById('rep-tax-exp-menu');
     const taxWrap = document.getElementById('rep-tax-exp-wrap');
     taxBtn?.addEventListener('click', (e) => { e.stopPropagation(); taxMenu?.classList.toggle('hidden'); });
-    document.addEventListener('click', (e) => { if (taxWrap && !taxWrap.contains(e.target)) taxMenu?.classList.add('hidden'); });
+    if (!window._repTaxDocClickBound) {
+        window._repTaxDocClickBound = true;
+        document.addEventListener('click', (e) => {
+            const w = document.getElementById('rep-tax-exp-wrap');
+            const m = document.getElementById('rep-tax-exp-menu');
+            if (w && m && !w.contains(e.target)) m.classList.add('hidden');
+        });
+    }
 
     const exportTaxPdf = async (output = 'bloburl') => {
         taxMenu?.classList.add('hidden');
@@ -203,7 +210,7 @@ async function renderCashflowTaxReport(container, selectedYear = null) {
             sections: [
                 {
                     type: 'table',
-                    heading: `Rekapitulasi Pajak Masa â€” Tahun ${tahun}`,
+                    heading: `Rekapitulasi Pajak Masa — Tahun ${tahun}`,
                     head: ['Bulan', 'Faktur', 'DPP', 'PPN Keluaran', 'PPN Masukan', 'PPN Kurang Bayar', 'Est. PPh 23 (2%)', 'Total Tagihan'],
                     body: rows.map((r) => [r.bulan, String(r.jumlah_faktur), App.formatIDR(r.dpp), App.formatIDR(r.ppn_keluaran), App.formatIDR(r.ppn_masukan || 0), App.formatIDR(r.ppn_kurang_bayar ?? r.ppn_keluaran), App.formatIDR(r.est_pph23), App.formatIDR(r.total_faktur)]),
                     foot: ['TOTAL', String(rows.reduce((a, b) => a + Number(b.jumlah_faktur || 0), 0)), App.formatIDR(rp.total_dpp), App.formatIDR(rp.total_ppn_keluaran), App.formatIDR(rp.total_ppn_masukan || 0), App.formatIDR(rp.ppn_kurang_bayar ?? rp.total_ppn_keluaran), App.formatIDR(rp.estimasi_pph23_2persen || 0), App.formatIDR(rows.reduce((a, b) => a + Number(b.total_faktur || 0), 0))],
@@ -239,7 +246,7 @@ async function renderCashflowTaxReport(container, selectedYear = null) {
 // 1. Aging Report
 async function renderAgingReport(container) {
     container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden p-6 space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden p-6 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div>
                     <h3 class="font-bold text-slate-900 dark:text-white text-base">Klasifikasi Umur Piutang Berjalan</h3>
@@ -252,9 +259,9 @@ async function renderAgingReport(container) {
                         <tr class="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-500 font-mono">
                             <th class="py-3 px-4">Nama Pelanggan</th>
                             <th class="py-3 px-4 text-right">Belum JT (Current)</th>
-                            <th class="py-3 px-4 text-right">1 â€“ 30 Hari</th>
-                            <th class="py-3 px-4 text-right">31 â€“ 60 Hari</th>
-                            <th class="py-3 px-4 text-right">61 â€“ 90 Hari</th>
+                            <th class="py-3 px-4 text-right">1 – 30 Hari</th>
+                            <th class="py-3 px-4 text-right">31 – 60 Hari</th>
+                            <th class="py-3 px-4 text-right">61 – 90 Hari</th>
                             <th class="py-3 px-4 text-right text-rose-600">> 90 Hari (Macet)</th>
                             <th class="py-3 px-4 text-right font-black">Total Piutang</th>
                         </tr>
@@ -329,7 +336,7 @@ async function renderRevenueReport(container) {
 
             <!-- Revenue Summary Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl">
+                <div class="p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
                     <span class="text-xs font-bold text-slate-500 uppercase">Total Realisasi Kas Masuk</span>
                     <div id="rev-total-amount" class="text-2xl font-black font-mono text-emerald-600 mt-2">Rp 0</div>
                 </div>
@@ -337,7 +344,7 @@ async function renderRevenueReport(container) {
             </div>
 
             <!-- Transactions Table -->
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
                 <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-4">Rincian Transaksi Pembayaran Masuk</h4>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -413,7 +420,7 @@ async function renderStatementReport(container) {
                 <button id="btn-load-stmt" class="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-semibold">Tampilkan Rekening Koran</button>
             </div>
 
-            <div id="stmt-results-container" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8">
+            <div id="stmt-results-container" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
                 <div class="text-xs text-slate-400 text-center py-12">Silakan pilih pelanggan di atas untuk melihat mutasi kartu piutang.</div>
             </div>
         </div>

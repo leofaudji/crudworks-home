@@ -1,4 +1,4 @@
-﻿// assets/js/pages/accounting/ledger-balance.js
+// assets/js/pages/accounting/ledger-balance.js
 import { App } from '../../app.js';
 import { fetchCoa, exportDropdownHtml, bindExportDropdown } from './shared.js';
 
@@ -13,7 +13,7 @@ export async function renderLedger(cont) {
             <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="led-coa" class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold">
-                        ${coas.length ? coas.map(c => `<option value="${c.id}">${App.escapeHtml(c.kode_akun)} â€” ${App.escapeHtml(c.nama_akun)}</option>`).join('') : '<option value="">Belum ada akun COA</option>'}
+                        ${coas.length ? coas.map(c => `<option value="${c.id}">${App.escapeHtml(c.kode_akun)} — ${App.escapeHtml(c.nama_akun)}</option>`).join('') : '<option value="">Belum ada akun COA</option>'}
                     </select>
                     <input type="date" id="led-start" value="${y}-01-01" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono">
                     <span class="text-xs text-slate-400">s/d</span>
@@ -49,7 +49,7 @@ export async function renderLedger(cont) {
         lastLedgerData = res.data;
         const d = res.data;
         body.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
                 <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div>
                         <span class="font-mono font-bold text-primary-600">${App.escapeHtml(d.account.kode_akun)}</span>
@@ -108,8 +108,8 @@ export async function renderLedger(cont) {
         ];
         const pdfRes = await App.exportPdf({
             filename: `buku_besar_${d.account.kode_akun}.pdf`,
-            title: `BUKU BESAR: ${d.account.kode_akun} â€” ${d.account.nama_akun}`,
-            subtitle: `Periode: ${App.formatDate(d.start_date)} s/d ${App.formatDate(d.end_date)} Â· Tipe: ${String(d.account.tipe_akun || '').toUpperCase()} (${String(d.account.saldo_normal || '').toUpperCase()})`,
+            title: `BUKU BESAR: ${d.account.kode_akun} — ${d.account.nama_akun}`,
+            subtitle: `Periode: ${App.formatDate(d.start_date)} s/d ${App.formatDate(d.end_date)} · Tipe: ${String(d.account.tipe_akun || '').toUpperCase()} (${String(d.account.saldo_normal || '').toUpperCase()})`,
             orientation: 'landscape',
             output,
             summaryCards: [
@@ -121,7 +121,7 @@ export async function renderLedger(cont) {
             sections: [
                 {
                     type: 'table',
-                    heading: `Mutasi Akun ${d.account.kode_akun} â€” ${d.account.nama_akun}`,
+                    heading: `Mutasi Akun ${d.account.kode_akun} — ${d.account.nama_akun}`,
                     head: ['Tanggal', 'No. Jurnal', 'Keterangan Transaksi', 'Debit', 'Kredit', 'Saldo Berjalan'],
                     body: rows,
                     foot: ['', '', 'TOTAL MUTASI & SALDO AKHIR', App.formatIDR(d.total_debit), App.formatIDR(d.total_kredit), App.formatIDR(d.closing_balance)],
@@ -136,7 +136,7 @@ export async function renderLedger(cont) {
             ]
         });
         if (output === 'bloburl' && pdfRes?.blobUrl) {
-            App.openPdfModal({ title: `Pratinjau Buku Besar â€” ${d.account.kode_akun}`, filename: pdfRes.filename, blobUrl: pdfRes.blobUrl });
+            App.openPdfModal({ title: `Pratinjau Buku Besar — ${d.account.kode_akun}`, filename: pdfRes.filename, blobUrl: pdfRes.blobUrl });
         }
     };
     bindExportDropdown('led', {
@@ -184,21 +184,21 @@ export async function renderBalanceSheet(cont) {
         lastBsData = d;
         if (badge) {
             badge.innerHTML = d.is_balanced
-                ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold"><i class="ri-check-double-line"></i> NERACA SEIMBANG</span>`
-                : `<span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">SELISIH: ${App.formatIDR(d.total_aset - d.total_kewajiban_ekuitas)}</span>`;
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 text-xs font-bold inline-flex items-center gap-1"><i class="ri-check-double-line"></i> NERACA SEIMBANG</span>`
+                : `<span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 text-xs font-bold">SELISIH: ${App.formatIDR(Number(d.total_aset || 0) - Number(d.total_kewajiban_ekuitas || 0))}</span>`;
         }
 
-        const renderRows = (arr) => arr.map(r => `
+        const renderRows = (arr) => arr.length ? arr.map(r => `
             <div class="py-2.5 flex items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 last:border-0">
                 <span><span class="font-mono text-slate-400 mr-2">${App.escapeHtml(r.kode_akun)}</span><b>${App.escapeHtml(r.nama_akun)}</b></span>
                 <span class="font-mono font-bold">${App.formatIDR(r.saldo)}</span>
             </div>
-        `).join('');
+        `).join('') : '<div class="py-2.5 text-xs text-slate-400 italic">Tidak ada akun bersaldo pada kelompok ini.</div>';
 
         body.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                 <!-- AKTIVA / ASET -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col justify-between h-full">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between h-full">
                     <div class="space-y-4">
                         <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400 pb-2 border-b border-slate-100 dark:border-slate-800">Aktiva (Aset)</h3>
                         <div>${renderRows(d.aset)}</div>
@@ -210,7 +210,7 @@ export async function renderBalanceSheet(cont) {
                 </div>
 
                 <!-- PASIVA: KEWAJIBAN & EKUITAS -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col justify-between h-full">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between h-full">
                     <div class="space-y-5">
                         <div>
                             <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 pb-2 border-b border-slate-100 dark:border-slate-800">Kewajiban</h3>

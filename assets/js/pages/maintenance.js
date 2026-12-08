@@ -19,42 +19,42 @@ export async function init(container) {
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">SLA, Domain &amp; Kontrak Hosting</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pemantauan masa aktif nama domain, server VPS cloud, SSL, dan perpanjangan kontrak SLA klien.</p>
+                    <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">SLA &amp; Domain Klien</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Masa aktif domain, VPS, SSL, dan perpanjangan SLA.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="#/status" target="_blank" class="px-3.5 py-2 bg-white hover:bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs transition">
-                        <i class="ri-external-link-line text-primary-600"></i>
-                        <span>Status Page Publik</span>
+                    <a href="#/status" target="_blank" class="px-3.5 py-2 bg-white hover:bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="ri-external-link-line text-slate-400"></i>
+                        <span>Status Publik</span>
                     </a>
-                    <button id="btn-check-all-uptime" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition">
-                        <i class="ri-pulse-line text-emerald-400"></i>
-                        <span>Uji Semua Uptime &amp; SSL</span>
+                    <button id="btn-check-all-uptime" class="px-3.5 py-2 bg-white hover:bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="ri-pulse-line text-emerald-500"></i>
+                        <span>Uji Uptime &amp; SSL</span>
                     </button>
-                    <button id="btn-add-sla" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm shadow-primary-500/20 transition">
+                    <button id="btn-add-sla" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
                         <i class="ri-add-line text-base"></i>
-                        <span>Tambah Aset / Kontrak SLA</span>
+                        <span>Tambah Aset SLA</span>
                     </button>
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="sla-kpi-cards">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Aset Aman (>30 Hari)</span>
+            <!-- Calm Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden" id="sla-kpi-cards">
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Aset Aman (&gt;30 Hari)</span>
                     <div id="kpi-sla-safe" class="text-xl font-black font-mono text-emerald-600 mt-1">0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Segera Kedaluwarsa (≤30 Hari)</span>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Segera Habis (&le;30 Hari)</span>
                     <div id="kpi-sla-soon" class="text-xl font-black font-mono text-amber-600 mt-1">0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kedaluwarsa / Kritis</span>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kedaluwarsa / Kritis</span>
                     <div id="kpi-sla-expired" class="text-xl font-black font-mono text-rose-600 mt-1">0</div>
                 </div>
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-2xl shadow-xs">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Nilai Kontrak</span>
-                    <div id="kpi-sla-value" class="text-xl font-black font-mono text-primary-600 mt-1">Rp 0</div>
+                <div class="p-4">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Nilai Kontrak</span>
+                    <div id="kpi-sla-value" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1">Rp 0</div>
                 </div>
             </div>
 
@@ -287,7 +287,12 @@ async function loadMaintenanceList() {
     }
 
     if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">Tidak ada aset atau kontrak SLA yang sesuai filter</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${App.emptyStateHtml({
+            icon: 'ri-shield-check-line',
+            title: 'Belum ada aset atau kontrak SLA',
+            subtitle: 'Tambahkan domain, VPS, atau kontrak maintenance klien.',
+            actionHtml: `<button type="button" onclick="document.getElementById('btn-add-sla')?.click()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"><i class="ri-add-line"></i><span>Tambah Aset SLA</span></button>`
+        })}</td></tr>`;
         renderPagination(pagination);
         return;
     }

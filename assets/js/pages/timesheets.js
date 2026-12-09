@@ -127,12 +127,7 @@ export async function init(container) {
                             </tr>
                         </thead>
                         <tbody id="timesheet-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr>
-                                <td colspan="9" class="py-12 text-center text-slate-400">
-                                    <i class="ri-loader-4-line text-2xl animate-spin mb-2 inline-block"></i>
-                                    <div>Memuat data timesheet...</div>
-                                </td>
-                            </tr>
+                            ${App.tableSkeletonHtml(9, 5)}
                         </tbody>
                     </table>
                 </div>

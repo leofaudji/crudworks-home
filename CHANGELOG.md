@@ -4,6 +4,21 @@ Daftar pembaruan fitur, peningkatan kenyamanan, dan perbaikan sistem **CRUDWorks
 
 ---
 
+## [1.8.23] - 2026-12-09
+
+### Ditambahkan (Added)
+
+- **Panel Pratinjau Cepat (*Slide-Over Drawer*) di Faktur & Penawaran**: Mengklik baris pada daftar **Faktur** atau **Penawaran (SPH)** kini langsung membuka panel rincian di sisi kanan lengkap dengan daftar item, riwayat pembayaran, dan tombol aksi cepat (*PDF*, *Email*, *WhatsApp*, *Catat Bayar*, atau *Ubah*) tanpa kehilangan posisi tabel.
+- **Hubungkan Akun COA Langsung dari Rekening Bank**: Menu **Rekening Bank** kini menyediakan pilihan **Akun COA** pada form tambah/ubah rekening serta menampilkan status koneksi COA langsung pada daftar rekening.
+
+### Disempurnakan (Improved)
+
+- **Dukungan Mode Gelap di Halaman Awal**: *Splash screen* dan halaman **Login** kini mendukung penuh tema gelap (*dark mode*) sehingga bebas dari kilatan layar putih saat refresh atau keluar aplikasi.
+- **Splash Screen Progresif Saat Memuat & Masuk**: *Splash screen* kini menampilkan bilah progres bertahap saat inisialisasi aplikasi maupun saat pengguna berhasil login.
+- **Pemerataan Loading Skeleton Tabel**: Memperluas animasi kerangka muat (*skeleton loader*) ke daftar **Pembayaran**, **Penawaran**, **Proyek**, **Timesheet**, dan **Pemeliharaan SLA**.
+
+---
+
 ## [1.8.22] - 2026-12-08
 
 ### Ditambahkan (Added)

@@ -98,7 +98,7 @@ export async function init(container) {
                             </tr>
                         </thead>
                         <tbody id="maintenance-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr><td colspan="8" class="py-12 text-center text-slate-400">Memuat data SLA dan aset...</td></tr>
+                            ${App.tableSkeletonHtml(8, 5)}
                         </tbody>
                     </table>
                 </div>

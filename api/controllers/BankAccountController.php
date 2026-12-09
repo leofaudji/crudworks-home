@@ -177,9 +177,10 @@ if ($method === 'GET') {
         $args[] = $tipe;
     }
 
-    $sql = "SELECT pm.*, 
+    $sql = "SELECT pm.*, coa.kode_akun AS coa_kode, coa.nama_akun AS coa_nama,
             (SELECT COUNT(*) FROM payments py WHERE py.payment_method_id = pm.id) AS total_transaksi
             FROM payment_methods pm 
+            LEFT JOIN chart_of_accounts coa ON pm.coa_id = coa.id
             WHERE " . implode(' AND ', $where) . " 
             ORDER BY pm.is_default DESC, pm.id ASC";
 
@@ -224,6 +225,7 @@ if ($method === 'POST') {
     $isDefault = !empty($params['is_default']) ? 1 : 0;
     $instruksi = trim($params['instruksi'] ?? '');
     $status = in_array($params['status'] ?? '', ['aktif', 'nonaktif']) ? $params['status'] : 'aktif';
+    $coaId = !empty($params['coa_id']) ? (int)$params['coa_id'] : null;
 
     if (empty($namaBank)) {
         $namaBank = $namaMetode;
@@ -250,10 +252,10 @@ if ($method === 'POST') {
         }
 
         $stmt = $pdo->prepare("INSERT INTO payment_methods 
-            (nama_metode, nama_bank, nomor_rekening, atas_nama, cabang, kode_bank, swift_code, tipe, is_default, instruksi, status) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            (nama_metode, nama_bank, nomor_rekening, atas_nama, cabang, kode_bank, swift_code, tipe, is_default, instruksi, status, coa_id) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([
-            $namaMetode, $namaBank, $nomorRekening, $atasNama, $cabang, $kodeBank, $swiftCode, $tipe, $isDefault, $instruksi, $status
+            $namaMetode, $namaBank, $nomorRekening, $atasNama, $cabang, $kodeBank, $swiftCode, $tipe, $isDefault, $instruksi, $status, $coaId
         ]);
         $newId = (int)$pdo->lastInsertId();
         $pdo->commit();
@@ -290,6 +292,9 @@ if ($method === 'PUT') {
     $isDefault = isset($params['is_default']) ? ($params['is_default'] ? 1 : 0) : $exist['is_default'];
     $instruksi = trim($params['instruksi'] ?? $exist['instruksi']);
     $status = in_array($params['status'] ?? '', ['aktif', 'nonaktif']) ? $params['status'] : $exist['status'];
+    $coaId = array_key_exists('coa_id', $params)
+        ? (!empty($params['coa_id']) ? (int)$params['coa_id'] : null)
+        : (!empty($exist['coa_id']) ? (int)$exist['coa_id'] : null);
 
     if (empty($namaBank)) $namaBank = $namaMetode;
     if (empty($namaMetode)) $namaMetode = $namaBank . ($nomorRekening ? ' - ' . $nomorRekening : '');
@@ -303,10 +308,10 @@ if ($method === 'PUT') {
 
         $stmt = $pdo->prepare("UPDATE payment_methods SET 
             nama_metode = ?, nama_bank = ?, nomor_rekening = ?, atas_nama = ?, cabang = ?, 
-            kode_bank = ?, swift_code = ?, tipe = ?, is_default = ?, instruksi = ?, status = ? 
+            kode_bank = ?, swift_code = ?, tipe = ?, is_default = ?, instruksi = ?, status = ?, coa_id = ? 
             WHERE id = ?");
         $stmt->execute([
-            $namaMetode, $namaBank, $nomorRekening, $atasNama, $cabang, $kodeBank, $swiftCode, $tipe, $isDefault, $instruksi, $status, $id
+            $namaMetode, $namaBank, $nomorRekening, $atasNama, $cabang, $kodeBank, $swiftCode, $tipe, $isDefault, $instruksi, $status, $coaId, $id
         ]);
         $pdo->commit();
 

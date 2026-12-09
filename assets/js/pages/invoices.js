@@ -393,7 +393,97 @@ export async function init(container) {
         });
     }
 
+    document.getElementById('invoices-tbody')?.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, select, input, .bulk-td-check')) return;
+        const tr = e.target.closest('tr[data-bulk-id]');
+        if (!tr) return;
+        openInvoiceQuickDrawer(tr.dataset.bulkId);
+    });
+
     loadInvoices();
+}
+
+async function openInvoiceQuickDrawer(id) {
+    if (!id) return;
+    App.openDrawer('Memuat Detail Faktur…', '<div class="py-10 text-center text-xs text-slate-400">Mengambil rincian faktur…</div>');
+    const res = await App.api(`invoices/${id}`);
+    if (!res?.success || !res.data) {
+        App.closeDrawer();
+        return;
+    }
+    const inv = res.data;
+    const items = Array.isArray(inv.items) ? inv.items : [];
+    const pays = Array.isArray(inv.payments) ? inv.payments : [];
+    const bodyHtml = `
+        <div class="space-y-5 text-xs">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Pelanggan</span>
+                    <span class="font-bold text-slate-900 dark:text-white text-right">${App.escapeHtml(inv.nama_perusahaan || inv.client_nama || '-')}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Tanggal Terbit</span>
+                    <span class="font-mono text-slate-700 dark:text-slate-300">${App.formatDate(inv.tanggal_invoice)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Jatuh Tempo</span>
+                    <span class="font-mono text-slate-700 dark:text-slate-300">${App.formatDate(inv.tanggal_jatuh_tempo)}</span>
+                </div>
+                <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Total Tagihan</span>
+                    <span class="font-mono font-bold text-slate-900 dark:text-white">${App.formatIDR(inv.total_tagihan)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Sisa Tagihan</span>
+                    <span class="font-mono font-black ${Number(inv.sisa_tagihan) > 0 ? 'text-rose-600' : 'text-emerald-600'}">${App.formatIDR(inv.sisa_tagihan)}</span>
+                </div>
+            </div>
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Rincian Item (${items.length})</div>
+                <div class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+                    ${items.length ? items.map(it => {
+                        const qty = Number(it.kuantitas ?? it.qty ?? 0);
+                        const unitPrice = Number(it.harga_satuan ?? 0);
+                        const lineTotal = Number(it.total_harga ?? it.subtotal ?? (qty * unitPrice));
+                        return `
+                        <div class="p-3 flex items-start justify-between gap-3 bg-white dark:bg-slate-900">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-800 dark:text-slate-200">${App.escapeHtml(it.deskripsi || it.nama_layanan || '-')}</div>
+                                <div class="text-[11px] text-slate-400 font-mono">${qty} ${App.escapeHtml(it.satuan || '')} &times; ${App.formatIDR(unitPrice)}</div>
+                            </div>
+                            <span class="font-mono font-bold text-slate-900 dark:text-white shrink-0">${App.formatIDR(lineTotal)}</span>
+                        </div>
+                        `;
+                    }).join('') : '<div class="p-3 text-slate-400 italic">Tidak ada item.</div>'}
+                </div>
+            </div>
+            ${pays.length ? `
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Riwayat Pembayaran (${pays.length})</div>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+                        ${pays.map(p => `
+                            <div class="p-3 flex items-center justify-between gap-2 bg-white dark:bg-slate-900">
+                                <div>
+                                    <div class="font-mono font-bold text-slate-800 dark:text-slate-200">${App.escapeHtml(p.nomor_pembayaran)}</div>
+                                    <div class="text-[11px] text-slate-400">${App.formatDate(p.tanggal_bayar)}</div>
+                                </div>
+                                <span class="font-mono font-bold text-emerald-600">${App.formatIDR(p.jumlah_bayar)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    const footerHtml = `
+        <div class="flex flex-wrap items-center gap-2 w-full">
+            <button type="button" onclick="window.printInvoicePdf(${inv.id})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5"><i class="ri-file-pdf-2-line text-rose-500"></i><span>PDF</span></button>
+            <button type="button" onclick="window.sendInvoiceEmail(${inv.id})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5"><i class="ri-mail-send-line text-indigo-500"></i><span>Email</span></button>
+            <button type="button" onclick="window.sendInvoiceWA(${inv.id})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5"><i class="ri-whatsapp-line text-emerald-500"></i><span>WhatsApp</span></button>
+            ${Number(inv.sisa_tagihan) > 0 ? `<button type="button" onclick="App.closeDrawer(); window.recordPaymentDirect(${inv.id}, '${App.escapeHtml(inv.nomor_invoice)}', ${Number(inv.sisa_tagihan)})" class="ml-auto px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5"><i class="ri-wallet-3-line"></i><span>Catat Bayar</span></button>` : ''}
+        </div>
+    `;
+    App.openDrawer(`Faktur ${App.escapeHtml(inv.nomor_invoice)}`, bodyHtml, footerHtml, App.renderStatusBadge(inv.status, 'invoice'));
 }
 
 async function loadMasterClients() {
@@ -460,7 +550,7 @@ async function loadInvoices() {
         const dueTextClass = isOverdue ? 'text-rose-600 font-bold' : 'text-slate-500';
 
         return `
-            <tr data-bulk-id="${inv.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <tr data-bulk-id="${inv.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer">
                 <td class="py-4 px-6">
                     <div class="font-bold font-mono text-slate-900 dark:text-white">${inv.nomor_invoice}</div>
                     <div class="text-xs text-slate-400">${App.formatDate(inv.tanggal_invoice)}</div>

@@ -280,6 +280,7 @@ const App = {
         }
 
         // Bind navigation, observers, and prefetching
+        this.setSplashProgress(30, 'Menyiapkan komponen…');
         nav.initAll();
         initDataTableObserver();
         initCurrencyObserver();
@@ -291,6 +292,7 @@ const App = {
         this._initPwaInstall();
 
         // Load public settings
+        this.setSplashProgress(55, 'Memuat konfigurasi sistem…');
         const pubRes = await api('settings', { cache: false, silent: true });
         if (pubRes && pubRes.success && pubRes.data) {
             this.settings = pubRes.data;
@@ -298,6 +300,7 @@ const App = {
         }
 
         // Check active session
+        this.setSplashProgress(80, 'Memeriksa sesi pengguna…');
         const currentHash = window.location.hash || '';
         const isResetPass = currentHash.startsWith('#/reset-password');
         const isPublicPortal = currentHash.startsWith('#/public-invoice') || currentHash.startsWith('#/public-quotation') || currentHash.startsWith('#/client-portal') || currentHash.startsWith('#/status');
@@ -329,7 +332,17 @@ const App = {
         window.addEventListener('resize', () => nav.applyCompactSidebarState());
 
         // Hide splash screen smoothly
-        setTimeout(() => this.hideSplash(), 500);
+        this.setSplashProgress(100, 'Siap digunakan');
+        setTimeout(() => this.hideSplash(), 320);
+    },
+
+    setSplashProgress(pct, label = '') {
+        const bar = document.getElementById('splash-progress-bar');
+        if (bar) bar.style.width = `${Math.max(5, Math.min(100, Number(pct) || 0))}%`;
+        if (label) {
+            const sub = document.getElementById('splash-subtitle');
+            if (sub) sub.textContent = label;
+        }
     },
 
     _setPublicLayoutMode(isPublic) {
@@ -348,6 +361,14 @@ const App = {
             if (taskbar) taskbar.style.display = '';
             if (header) header.style.display = '';
         }
+    },
+
+    showSplash(pct = 20, label = 'Menyiapkan ruang kerja…') {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+            splash.classList.remove('hidden', 'opacity-0', 'invisible');
+        }
+        this.setSplashProgress(pct, label);
     },
 
     hideSplash() {
@@ -381,9 +402,14 @@ const App = {
         if (result.success) {
             if (totpGroup) totpGroup.classList.add('hidden');
             if (totpEl) totpEl.value = '';
+            this.showSplash(25, 'Autentikasi berhasil…');
             await this.refreshBranding();
+            this.setSplashProgress(65, 'Menyiapkan ruang kerja…');
             this.showApp();
-            toast(`Selamat datang, ${AuthState.user.nama_lengkap || AuthState.user.username}`, 'success');
+            const userName = AuthState.user.nama_lengkap || AuthState.user.username;
+            this.setSplashProgress(100, `Selamat datang, ${userName}`);
+            setTimeout(() => this.hideSplash(), 420);
+            toast(`Selamat datang, ${userName}`, 'success');
         } else if (result.requires_2fa) {
             if (totpGroup) totpGroup.classList.remove('hidden');
             if (totpEl) {

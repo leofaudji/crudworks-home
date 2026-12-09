@@ -173,6 +173,14 @@ export async function init(container) {
                         </div>
 
                         <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-1.5">Akun COA (Buku Besar Kas/Bank)</label>
+                            <select id="form-bank-coa" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option value="">-- Belum Terhubung ke COA --</option>
+                            </select>
+                            <p class="text-[11px] text-slate-400 mt-1">Pilih akun Aset di Bagan Akun (COA) agar saldo kas/bank &amp; jurnal pembayaran tercatat otomatis per rekening.</p>
+                        </div>
+
+                        <div class="sm:col-span-2">
                             <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-400 mb-1.5">Instruksi Transfer untuk Klien</label>
                             <textarea id="form-bank-instruksi" rows="2" placeholder="Contoh: Mohon sertakan nomor invoice pada berita transfer saat melakukan pembayaran..."
                                       class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
@@ -203,6 +211,19 @@ export async function init(container) {
     `;
 
     let allBanks = [];
+
+    async function loadCoaOptions() {
+        const sel = document.getElementById('form-bank-coa');
+        if (!sel) return;
+        try {
+            const res = await App.api('accounting/coa', { silent: true });
+            const list = (res?.success && Array.isArray(res.data)) ? res.data : [];
+            const assets = list.filter(c => c.status === 'aktif' && c.tipe === 'aset');
+            sel.innerHTML = `<option value="">-- Belum Terhubung ke COA --</option>` +
+                assets.map(c => `<option value="${c.id}">${App.escapeHtml(c.kode_akun)} - ${App.escapeHtml(c.nama_akun)}</option>`).join('');
+        } catch (_) {}
+    }
+    loadCoaOptions();
 
     async function loadBankAccounts() {
         const tbody = document.getElementById('bank-tbody');
@@ -266,6 +287,9 @@ export async function init(container) {
                                 <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                                     <span>${App.escapeHtml(b.nama_bank)}</span>
                                     ${isDef ? '<span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-primary-100 text-primary-700 dark:bg-primary-950/60 dark:text-primary-400 rounded-full">Utama</span>' : ''}
+                                </div>
+                                <div class="text-[11px] mt-0.5 ${b.coa_id ? 'text-emerald-600 dark:text-emerald-400 font-mono' : 'text-slate-400'}">
+                                    ${b.coa_id ? `COA: ${App.escapeHtml(b.coa_kode || '')} - ${App.escapeHtml(b.coa_nama || '')}` : 'Belum terhubung COA'}
                                 </div>
                                 <div class="text-[11px] text-slate-400">${App.escapeHtml(b.nama_metode)}</div>
                             </div>
@@ -334,12 +358,14 @@ export async function init(container) {
             document.getElementById('form-bank-swift').value = bank.swift_code || '';
             document.getElementById('form-bank-instruksi').value = bank.instruksi || '';
             document.getElementById('form-bank-status').value = bank.status || 'aktif';
+            document.getElementById('form-bank-coa').value = bank.coa_id ? String(bank.coa_id) : '';
             document.getElementById('form-bank-default').checked = Number(bank.is_default) === 1;
         } else {
             document.getElementById('bank-modal-title').innerHTML = `<i class="ri-bank-line text-primary-600"></i><span>Tambah Rekening Bank</span>`;
             document.getElementById('form-bank-id').value = '';
             document.getElementById('form-bank-tipe').value = 'bank';
             document.getElementById('form-bank-status').value = 'aktif';
+            document.getElementById('form-bank-coa').value = '';
             document.getElementById('form-bank-default').checked = false;
         }
         modal.classList.remove('hidden');
@@ -367,6 +393,7 @@ export async function init(container) {
         const swiftCode = document.getElementById('form-bank-swift').value.trim();
         const instruksi = document.getElementById('form-bank-instruksi').value.trim();
         const status = document.getElementById('form-bank-status').value;
+        const coaId = document.getElementById('form-bank-coa')?.value || null;
         const isDefault = document.getElementById('form-bank-default').checked ? 1 : 0;
 
         const payload = {
@@ -380,6 +407,7 @@ export async function init(container) {
             swift_code: swiftCode,
             instruksi,
             status,
+            coa_id: coaId,
             is_default: isDefault
         };
 

@@ -142,4 +142,18 @@ window.createContractFromQuotation = async (quotationId) => {
     }
 };
 
+window.reviseQuotation = async (id, no) => {
+    const ok = await App.confirm(
+        'Buat Revisi Penawaran',
+        `Buat salinan revisi baru dari "${no}"? Riwayat penawaran sebelumnya tetap tersimpan.`
+    );
+    if (!ok) return;
+    const res = await App.api(`quotations/${id}/revise`, { method: 'POST', body: {} });
+    if (res?.success && res.data?.id) {
+        App.toast(res.message || 'Revisi berhasil dibuat', 'success');
+        await getLoadQuotations()();
+        await window.editQuotation(res.data.id);
+    }
+};
+
 }

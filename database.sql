@@ -580,7 +580,9 @@ CREATE TABLE IF NOT EXISTS `expenses` (
 -- Surat Penawaran Harga (Quotations)
 CREATE TABLE IF NOT EXISTS `quotations` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `parent_quotation_id` INT UNSIGNED NULL,
     `nomor_penawaran` VARCHAR(50) NOT NULL UNIQUE,
+    `revision_no` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
     `tanggal_penawaran` DATE NOT NULL,
     `berlaku_hingga` DATE NOT NULL,
     `client_id` INT UNSIGNED NOT NULL,

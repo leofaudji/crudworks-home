@@ -1,5 +1,5 @@
 // assets/js/core/pdf/contract.js — Pembuat PDF Surat Perjanjian Kerja (Minimalist Legal Executive)
-import { _ensurePdfLibs, _drawDocumentWordmark, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
+import { _ensurePdfLibs, _drawDocumentWordmark, _drawDocumentCoverPage, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
 
 /**
  * High-fidelity Contract / SPK PDF builder using jsPDF
@@ -19,8 +19,19 @@ export async function generateContractPdf(k, output = 'bloburl') {
         address: c.company_address || window.App?.getSetting?.('company_address', 'Jl. Rasuna Said Kav. B4, Jakarta Selatan, 12920') || 'Jl. Rasuna Said Kav. B4, Jakarta Selatan, 12920',
         phone: c.company_phone || window.App?.getSetting?.('company_phone', '(021) 555-0199') || '(021) 555-0199',
         email: c.company_email || window.App?.getSetting?.('company_email', 'billing@crudworks.com') || 'billing@crudworks.com',
+        website: c.company_website || window.App?.getSetting?.('company_website', '') || '',
         tagline: c.company_tagline || window.App?.getSetting?.('company_tagline', '') || ''
     };
+
+    // Halaman 1: Sampul Kontrak / SPK
+    _drawDocumentCoverPage(doc, {
+        title: 'PERJANJIAN KERJA SAMA',
+        subtitle: k.judul_kontrak || k.nama_project || 'Surat Perjanjian Kerja (SPK)',
+        recipientLabel: 'untuk:',
+        recipientName: k.client_nama || k.nama_perusahaan || '-',
+        companyInfo,
+        margin
+    });
 
     // Single crisp dark top rule (minimalist legal style)
     doc.setFillColor(15, 23, 42);
@@ -567,12 +578,13 @@ export async function generateContractPdf(k, output = 'bloburl') {
     if (sigMeta) doc.text(sigMeta, sigRightX, y + 38.5);
 
     const totalPages = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= totalPages; i++) {
+    const contentPages = Math.max(1, totalPages - 1);
+    for (let i = 2; i <= totalPages; i++) {
         doc.setPage(i);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(148, 163, 184);
-        doc.text(`Dokumen Kontrak Digital ${k.nomor_kontrak || ''} · Halaman ${i} dari ${totalPages}`, pageWidth / 2, pageHeight - 9, { align: 'center' });
+        doc.text(`Dokumen Kontrak Digital ${k.nomor_kontrak || ''} · Halaman ${i - 1} dari ${contentPages}`, pageWidth / 2, pageHeight - 9, { align: 'center' });
     }
 
     const safeNo = String(k.nomor_kontrak || 'SPK').replace(/[\/\\:*?"<>|]/g, '-');

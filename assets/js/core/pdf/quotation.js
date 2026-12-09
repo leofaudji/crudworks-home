@@ -1,5 +1,5 @@
 // assets/js/core/pdf/quotation.js — Pembuat PDF & Word Surat Penawaran Harga (SPH)
-import { _ensurePdfLibs, _drawDocumentWordmark, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang, escapeHtml, createMinimalProseRenderer } from "./shared.js";
+import { _ensurePdfLibs, _drawDocumentWordmark, _drawDocumentCoverPage, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang, escapeHtml, createMinimalProseRenderer } from "./shared.js";
 import { parseTimelineGantt, parseTimelineStages, _drawTimelineDiagramPdf } from "../utils.js";
 
 export async function generateQuotationPdf(quo, output = 'bloburl') {
@@ -16,8 +16,22 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
         address: c.company_address || window.App?.getSetting?.('company_address', 'Jl. Rasuna Said Kav. B4, Jakarta Selatan, 12920') || 'Jl. Rasuna Said Kav. B4, Jakarta Selatan, 12920',
         phone: c.company_phone || window.App?.getSetting?.('company_phone', '(021) 555-0199') || '(021) 555-0199',
         email: c.company_email || window.App?.getSetting?.('company_email', 'billing@crudworks.com') || 'billing@crudworks.com',
+        website: c.company_website || window.App?.getSetting?.('company_website', '') || '',
         tagline: c.company_tagline || window.App?.getSetting?.('company_tagline', '') || ''
     };
+
+    // Halaman 1: Sampul Proposal Penawaran
+    const coverServiceName = String(
+        quo.nama_project || (quo.items || []).find((item) => item?.deskripsi)?.deskripsi || 'Pengembangan Sistem & Layanan IT'
+    ).trim();
+    _drawDocumentCoverPage(doc, {
+        title: 'PROPOSAL PENAWARAN',
+        subtitle: coverServiceName,
+        recipientLabel: 'untuk:',
+        recipientName: quo.nama_perusahaan || '-',
+        companyInfo,
+        margin
+    });
 
     // Single crisp dark top rule (Minimalist Executive)
     doc.setFillColor(15, 23, 42);
@@ -476,9 +490,10 @@ PASAL 3 — GARANSI SISTEM & DUKUNGAN PEMELIHARAAN
     // Apply Document Watermark across all pages (DISETUJUI / DITOLAK / DRAFT / DIBATALKAN / KADALUARSA)
     _applyDocumentWatermark(doc, quo.status, 'quotation');
 
-    // Multi-page Running Footer
+    // Multi-page Running Footer (skip cover page 1)
     const totalPages = doc.getNumberOfPages();
-    for (let p = 1; p <= totalPages; p++) {
+    const contentPages = Math.max(1, totalPages - 1);
+    for (let p = 2; p <= totalPages; p++) {
         doc.setPage(p);
         doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.25);
@@ -487,7 +502,7 @@ PASAL 3 — GARANSI SISTEM & DUKUNGAN PEMELIHARAAN
         doc.setFontSize(7.5);
         doc.setTextColor(148, 163, 184);
         doc.text(`${companyInfo.name} · Dokumen Penawaran Resmi ${quo.nomor_penawaran}`, margin, pageHeight - 6.5);
-        doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
+        doc.text(`Halaman ${p - 1} dari ${contentPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
     }
 
     const safeFilename = `penawaran_${String(quo.nomor_penawaran || 'quotation').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;

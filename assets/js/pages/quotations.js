@@ -1,6 +1,6 @@
 // assets/js/pages/quotations.js
 import { App } from '../app.js';
-import { registerQuotationActions } from '../core/quotation-actions.js';
+import { registerQuotationActions } from '../core/quotation-actions.js?v=20261209';
 import { fetchDocumentTemplates, resolveTemplateVariables } from '../core/template-library.js';
 import { initSplitViewController, renderQuotationSplitDetail } from '../core/split-view.js';
 import {
@@ -669,9 +669,13 @@ async function loadQuotations() {
     tbody.innerHTML = items.map(q => `
         <tr data-bulk-id="${q.id}" class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition cursor-pointer">
             <td class="py-3.5 px-6 align-middle font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
-                ${App.escapeHtml(q.nomor_penawaran)}
+                <div class="flex items-center gap-1.5">
+                    <span>${App.escapeHtml(q.nomor_penawaran)}</span>
+                    ${Number(q.revision_no || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-sans font-bold">Rev-${Number(q.revision_no)}</span>` : ''}
+                </div>
                 ${q.converted_invoice_no ? `<div class="text-[10px] text-indigo-600 font-sans">Faktur: <a href="#/invoices" class="hover:underline">${App.escapeHtml(q.converted_invoice_no)}</a></div>` : ''}
                 ${Number(q.view_count || 0) > 0 ? `<div class="text-[10px] text-sky-600 dark:text-sky-400 font-mono flex items-center gap-1 mt-0.5" title="Terakhir dilihat klien: ${q.last_viewed_at ? App.formatDateTime(q.last_viewed_at) : '-'}"><i class="ri-eye-line"></i><span>Dilihat ${q.view_count}x</span></div>` : ''}
+                ${q.status === 'terkirim' && Number(q.days_since_sent || 0) >= 5 ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-[10px] font-sans font-semibold"><i class="ri-time-line"></i><span>Perlu Follow-Up (${Number(q.days_since_sent)} hr)</span></div>` : ''}
             </td>
             <td class="py-3.5 px-4 align-middle font-mono text-slate-500 whitespace-nowrap">
                 ${App.formatDate(q.tanggal_penawaran)}
@@ -692,6 +696,7 @@ async function loadQuotations() {
             <td class="py-3.5 px-6 align-middle text-right whitespace-nowrap">
                 <button type="button" onclick="App.toggleTableActionMenu(this, event, [
                     ${q.status !== 'dikonversi' ? `{ label: 'Edit Naskah & Rincian', icon: 'ri-edit-line', iconColor: 'text-primary-600', action: 'window.editQuotation(${q.id})' },` : ''}
+                    { label: 'Buat Revisi (Rev)', icon: 'ri-file-copy-line', iconColor: 'text-indigo-600', action: 'window.reviseQuotation(${q.id}, \\'${App.escapeHtml(q.nomor_penawaran)}\\')' },
                     {
                         label: 'Dokumen & Ekspor',
                         icon: 'ri-file-pdf-2-line',

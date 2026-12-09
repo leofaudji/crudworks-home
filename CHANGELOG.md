@@ -8,6 +8,7 @@ Daftar pembaruan fitur, peningkatan kenyamanan, dan perbaikan sistem **CRUDWorks
 
 ### Ditambahkan (Added)
 
+- **Sampul PDF Surat Penawaran**: Sampul kini menampilkan logo CRUDWorks, judul **PROPOSAL PENAWARAN**, nama layanan, tujuan penawaran, serta identitas dan kontak kantor penerbit; rincian tetap dimulai di halaman berikutnya.
 - **Panel Pratinjau Cepat (*Slide-Over Drawer*) di Faktur & Penawaran**: Mengklik baris pada daftar **Faktur** atau **Penawaran (SPH)** kini langsung membuka panel rincian di sisi kanan lengkap dengan daftar item, riwayat pembayaran, dan tombol aksi cepat (*PDF*, *Email*, *WhatsApp*, *Catat Bayar*, atau *Ubah*) tanpa kehilangan posisi tabel.
 - **Hubungkan Akun COA Langsung dari Rekening Bank**: Menu **Rekening Bank** kini menyediakan pilihan **Akun COA** pada form tambah/ubah rekening serta menampilkan status koneksi COA langsung pada daftar rekening.
 

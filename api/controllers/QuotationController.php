@@ -137,7 +137,8 @@ if ($method === 'GET') {
 
     $sql = "SELECT q.*, c.nama_perusahaan, c.kode_klien, c.penanggung_jawab,
                    p.nama_project, u.nama_lengkap as pembuat_nama,
-                   inv.nomor_invoice as converted_invoice_no
+                   inv.nomor_invoice as converted_invoice_no,
+                   DATEDIFF(CURDATE(), COALESCE(q.last_sent_at, q.tanggal_penawaran)) as days_since_sent
             FROM quotations q
             JOIN clients c ON q.client_id = c.id
             LEFT JOIN projects p ON q.project_id = p.id
@@ -479,6 +480,110 @@ if ($method === 'POST' && $id && is_numeric($id) && $action === 'convert') {
         error_log('[QuotationController.php] ' . $e->getMessage());
         errorResponse('Gagal mengonversi penawaran ke faktur. Silakan coba lagi atau hubungi administrator.', 500);
     }
+}
+
+// 5b. Create New Revision Copy (Rev-1, Rev-2, ...)
+if ($method === 'POST' && $id && is_numeric($id) && $action === 'revise') {
+    authCheck();
+    checkPermission('quotation.manage');
+
+    $src = $db->fetch("SELECT * FROM quotations WHERE id = ?", [(int)$id]);
+    if (!$src) {
+        errorResponse('Surat penawaran sumber tidak ditemukan', 404);
+    }
+
+    $rootId = !empty($src['parent_quotation_id']) ? (int)$src['parent_quotation_id'] : (int)$src['id'];
+    $rootRow = $db->fetch("SELECT nomor_penawaran FROM quotations WHERE id = ?", [$rootId]);
+    $baseNomor = preg_replace('/-REV\d+$/i', '', (string)($rootRow['nomor_penawaran'] ?? $src['nomor_penawaran']));
+
+    $maxRow = $db->fetch(
+        "SELECT COALESCE(MAX(revision_no), 0) as max_rev FROM quotations WHERE id = ? OR parent_quotation_id = ?",
+        [$rootId, $rootId]
+    );
+    $nextRev = (int)($maxRow['max_rev'] ?? 0) + 1;
+    $newNomor = "{$baseNomor}-REV{$nextRev}";
+    while ($db->fetch("SELECT id FROM quotations WHERE nomor_penawaran = ?", [$newNomor])) {
+        $nextRev++;
+        $newNomor = "{$baseNomor}-REV{$nextRev}";
+    }
+
+    $srcItems = $db->fetchAll("SELECT * FROM quotation_items WHERE quotation_id = ? ORDER BY urutan ASC, id ASC", [(int)$id]);
+    $publicToken = bin2hex(random_bytes(24));
+    $userId = (int)($_SESSION['user_id'] ?? 1);
+    $tglSph = date('Y-m-d');
+    $berlakuHingga = date('Y-m-d', strtotime('+14 days'));
+
+    $pdo = $db->getPdo();
+    $pdo->beginTransaction();
+    try {
+        $stmt = $pdo->prepare(
+            "INSERT INTO quotations (
+                parent_quotation_id, nomor_penawaran, revision_no, public_token, tanggal_penawaran, berlaku_hingga,
+                client_id, project_id, subtotal, diskon_tipe, diskon_nilai, pajak_persen, pajak_nominal, total_penawaran,
+                status, catatan_klien, salam_pembuka, ruang_lingkup_fitur, timeline_pengerjaan, pasal_hak_kewajiban,
+                syarat_ketentuan, created_by
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->execute([
+            $rootId,
+            $newNomor,
+            $nextRev,
+            $publicToken,
+            $tglSph,
+            $berlakuHingga,
+            (int)$src['client_id'],
+            !empty($src['project_id']) ? (int)$src['project_id'] : null,
+            (float)$src['subtotal'],
+            $src['diskon_tipe'] ?? 'nominal',
+            (float)$src['diskon_nilai'],
+            (float)$src['pajak_persen'],
+            (float)$src['pajak_nominal'],
+            (float)$src['total_penawaran'],
+            $src['catatan_klien'],
+            $src['salam_pembuka'],
+            $src['ruang_lingkup_fitur'],
+            $src['timeline_pengerjaan'],
+            $src['pasal_hak_kewajiban'],
+            $src['syarat_ketentuan'],
+            $userId
+        ]);
+        $newId = (int)$pdo->lastInsertId();
+
+        $stmtItem = $pdo->prepare(
+            "INSERT INTO quotation_items (quotation_id, service_id, deskripsi, kuantitas, satuan, harga_satuan, total_harga, urutan)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        foreach ($srcItems as $idx => $it) {
+            $stmtItem->execute([
+                $newId,
+                !empty($it['service_id']) ? (int)$it['service_id'] : null,
+                $it['deskripsi'],
+                (float)$it['kuantitas'],
+                $it['satuan'],
+                (float)$it['harga_satuan'],
+                (float)$it['total_harga'],
+                (int)($it['urutan'] ?? ($idx + 1))
+            ]);
+        }
+
+        $pdo->commit();
+    } catch (\Throwable $e) {
+        $pdo->rollBack();
+        error_log('[QuotationController.php revise] ' . $e->getMessage());
+        errorResponse('Gagal membuat revisi surat penawaran.', 500);
+    }
+
+    logActivity('quotation.revise', 'quotations', $newId, null, [
+        'source_id' => (int)$id,
+        'nomor_penawaran' => $newNomor,
+        'revision_no' => $nextRev
+    ]);
+    clearCache(['quotations']);
+    successResponse([
+        'id' => $newId,
+        'nomor_penawaran' => $newNomor,
+        'revision_no' => $nextRev
+    ], "Revisi {$newNomor} berhasil dibuat (Draft)", 201);
 }
 
 // 6. Delete Quotation

@@ -3,56 +3,77 @@
 export async function openBankReconcileModal(onChanged) {
     const bankRes = await App.api('bank-accounts?status=aktif');
     const banks = bankRes?.success ? (bankRes.data || []) : [];
-    const bankOpts = banks.map((b) => `<option value="${b.id}">${App.escapeHtml(b.nama_bank)} (${App.escapeHtml(b.nomor_rekening || '-')})</option>`).join('');
+    const bankOpts = banks.length
+        ? banks.map((b, idx) => `<option value="${b.id}" ${idx === 0 ? 'selected' : ''}>${App.escapeHtml(b.nama_bank)} (${App.escapeHtml(b.nomor_rekening || '-')})</option>`).join('')
+        : '<option value="">Belum ada rekening aktif</option>';
 
     App.openModal(`
-        <div class="p-6 space-y-5">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex flex-col max-h-[88vh]">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i class="ri-exchange-funds-line text-emerald-600"></i> Rekonsiliasi Mutasi Bank
+                        <i class="ri-exchange-funds-line text-emerald-600"></i>
+                        <span>Rekonsiliasi Mutasi Bank</span>
                     </h3>
-                    <p class="text-xs text-slate-500">Impor mutasi CSV rekening, cocokkan otomatis, dan catat pembayaran faktur dalam 1 klik.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Impor mutasi CSV rekening, cocokkan otomatis, dan catat pembayaran faktur dalam 1 klik.</p>
                 </div>
-                <button type="button" onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                <button type="button" onclick="App.closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-700" title="Tutup">
                     <i class="ri-close-line text-lg"></i>
                 </button>
             </div>
 
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Rekening Bank</label>
-                        <select id="rec-bank-id" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">${bankOpts}</select>
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-[11px] font-bold uppercase text-slate-500">Unggah CSV (tgl,deskripsi,tipe,nominal)</label>
-                            <button type="button" id="btn-rec-sample-csv" class="text-[11px] font-semibold text-primary-600 hover:underline">Contoh CSV</button>
+            <div class="p-6 space-y-5 overflow-y-auto">
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Rekening Bank</label>
+                            <select id="rec-bank-id" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">${bankOpts}</select>
                         </div>
-                        <input type="file" id="rec-csv-file" accept=".csv,text/csv" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-primary-50 file:text-primary-700 file:font-semibold">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">Unggah CSV (tgl, deskripsi, tipe, nominal)</label>
+                                <button type="button" id="btn-rec-sample-csv" class="text-[11px] font-semibold text-primary-600 hover:underline whitespace-nowrap shrink-0">Unduh Contoh</button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label for="rec-csv-file" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition">
+                                    <i class="ri-upload-2-line text-primary-600"></i><span>Pilih File CSV</span>
+                                </label>
+                                <span id="rec-csv-filename" class="text-xs text-slate-400 truncate">Belum ada file dipilih</span>
+                                <input type="file" id="rec-csv-file" accept=".csv,text/csv" class="hidden">
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <textarea id="rec-csv-paste" rows="3" placeholder="Atau tempel baris CSV: 2026-12-09,TRSF INV-202612-0001,kredit,1500000"
-                          class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono"></textarea>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="btn-rec-import" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold">Impor Mutasi</button>
-                        <select id="rec-status-filter" class="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
-                            <option value="">Semua Status</option>
-                            <option value="unmatched">Belum Cocok</option>
-                            <option value="matched">Sudah Cocok</option>
-                            <option value="ignored">Diabaikan</option>
-                        </select>
-                    </div>
-                    <button type="button" id="btn-rec-automatch" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
-                        <i class="ri-magic-line"></i><span>Auto-Match Otomatis</span>
-                    </button>
-                </div>
-            </div>
 
-            <div id="rec-mutations-list" class="space-y-2 max-h-72 overflow-y-auto text-xs">
-                <div class="text-center text-slate-400 py-4">Memuat mutasi...</div>
+                    <textarea id="rec-csv-paste" rows="3" placeholder="Atau tempel baris CSV: 2026-12-09,TRSF INV-202612-0001,kredit,1500000"
+                              class="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"></textarea>
+
+                    <div class="flex justify-end">
+                        <button type="button" id="btn-rec-import" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
+                            <i class="ri-download-cloud-2-line"></i><span>Impor Mutasi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Daftar Mutasi</span>
+                            <select id="rec-status-filter" class="px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                                <option value="">Semua Status</option>
+                                <option value="unmatched">Belum Cocok</option>
+                                <option value="matched">Sudah Cocok</option>
+                                <option value="ignored">Diabaikan</option>
+                            </select>
+                        </div>
+                        <button type="button" id="btn-rec-automatch" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition">
+                            <i class="ri-magic-line"></i><span>Cocokkan Otomatis</span>
+                        </button>
+                    </div>
+
+                    <div id="rec-mutations-list" class="space-y-2 max-h-64 overflow-y-auto text-xs">
+                        <div class="text-center text-slate-400 py-6">Memuat mutasi...</div>
+                    </div>
+                </div>
             </div>
         </div>
     `, 'max-w-3xl');
@@ -77,7 +98,7 @@ export async function openBankReconcileModal(onChanged) {
         if (!el) return;
         const rows = res?.success ? (res.data || []) : [];
         if (!rows.length) {
-            el.innerHTML = '<div class="text-center text-slate-400 py-4">Belum ada data mutasi untuk filter ini.</div>';
+            el.innerHTML = '<div class="py-8 text-center text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">Belum ada data mutasi untuk filter ini.</div>';
             return;
         }
         el.innerHTML = rows.map((m) => {
@@ -88,14 +109,14 @@ export async function openBankReconcileModal(onChanged) {
                     : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">BELUM COCOK</span>');
             const canCreatePayment = m.status === 'matched' && m.tipe === 'kredit' && m.matched_type === 'invoice' && m.matched_id;
             return `
-                <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="font-mono text-[11px] text-slate-500">${App.escapeHtml(m.tanggal_transaksi)}</span>
                             <span class="font-bold text-slate-800 dark:text-slate-100">${App.escapeHtml(m.deskripsi)}</span>
                             ${badge}
                         </div>
-                        <div class="font-mono text-xs mt-0.5 ${m.tipe === 'kredit' ? 'text-emerald-600' : 'text-rose-600'} font-bold">
+                        <div class="font-mono text-xs mt-0.5 ${m.tipe === 'kredit' ? 'text-emerald-600' : 'text-rose-600'} font-bold tabular-nums">
                             ${m.tipe === 'kredit' ? '+' : '-'} ${App.formatIDR(m.nominal)}
                         </div>
                     </div>
@@ -148,6 +169,8 @@ export async function openBankReconcileModal(onChanged) {
     });
     document.getElementById('rec-csv-file')?.addEventListener('change', (e) => {
         const f = e.target.files?.[0];
+        const nameEl = document.getElementById('rec-csv-filename');
+        if (nameEl) nameEl.textContent = f ? f.name : 'Belum ada file dipilih';
         if (!f) return;
         const reader = new FileReader();
         reader.onload = () => { document.getElementById('rec-csv-paste').value = String(reader.result || ''); };

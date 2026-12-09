@@ -3,6 +3,7 @@
 // System Tray Notification Sync & Mini-Calendar Popover.
 import { escapeHtml, toast } from './utils.js';
 import { positionFloating } from './floating.js';
+import { bindTaskbarPowerFeatures } from './windows-taskbar-power.js';
 
 const PINNED_STORAGE_KEY = 'app_start_pinned_urls';
 const CLOSED_TABS_KEY = 'app_closed_tabs';
@@ -411,6 +412,7 @@ function _moveStartMenuKbFocus(delta) {
 export function bindTaskbarExtras(nav) {
     initTaskbarAutoHide();
     ensureTaskbarTrayBell();
+    bindTaskbarPowerFeatures(nav);
     if (_extrasBound) return;
     _extrasBound = true;
 

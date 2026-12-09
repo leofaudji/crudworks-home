@@ -539,9 +539,8 @@
                     <img src="assets/icons/icon.svg" class="w-5 h-5 rounded flex-shrink-0 app-brand-logo" alt="Logo">
                     <span class="hidden sm:inline font-bold">Mulai</span>
                 </button>
-                <button type="button" onclick="App.toggleSearch(true)" class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-100/80 hover:bg-slate-100 rounded-xl text-slate-500 text-xs transition border border-slate-200/50">
-                    <i class="ri-search-line text-xs"></i>
-                    <span class="text-[11px] font-medium">Cari... (Ctrl+K)</span>
+                <button type="button" onclick="App.toggleSearch(true)" class="hidden md:inline-flex w-8 h-8 items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition" title="Pencarian Cepat (Ctrl+K)" aria-label="Pencarian Cepat">
+                    <i class="ri-search-line text-base"></i>
                 </button>
             </div>
 
@@ -561,10 +560,9 @@
                         { divider: true },
                         { label: 'Preferensi Tampilan', icon: 'ri-equalizer-line', fn: () => App.openPreferencesModal() }
                     ])"
-                    class="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition inline-flex items-center gap-1"
+                    class="w-8 h-8 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition inline-flex items-center justify-center"
                     title="Utilitas &amp; Preferensi" aria-label="Utilitas dan Preferensi">
                     <i class="ri-apps-2-line text-base"></i>
-                    <i class="ri-arrow-up-s-line text-xs opacity-60"></i>
                 </button>
                 <div id="taskbar-clock" class="text-right px-2 py-0.5 hover:bg-slate-100 rounded-lg hidden sm:flex flex-col justify-center leading-tight">
                     <span id="taskbar-clock-time" class="text-xs font-bold font-mono text-slate-800">12:00</span>
@@ -609,8 +607,11 @@
             <div class="start-menu-search-wrap">
                 <div class="relative">
                     <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" id="start-menu-search" placeholder="Cari modul atau tagihan..." oninput="App.filterStartMenu(this.value)"
-                        class="start-menu-search-input w-full pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 font-medium transition">
+                    <input type="text" id="start-menu-search" placeholder="Cari modul, menu, atau tagihan..." oninput="App.filterStartMenu(this.value)"
+                        class="start-menu-search-input w-full pl-9 pr-14 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/15 focus:border-primary-500 font-medium transition">
+                    <span class="hidden sm:inline-flex items-center absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-slate-400 pointer-events-none">
+                        <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Esc</kbd>
+                    </span>
                 </div>
             </div>
 
@@ -644,8 +645,10 @@
                     <a href="#/settings" onclick="App.toggleStartMenu(false)" class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition" title="Pengaturan">
                         <i class="ri-settings-3-line text-sm"></i>
                     </a>
-                    <button type="button" onclick="App.logout()" class="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition" title="Logout">
+                    <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
+                    <button type="button" onclick="App.logout()" class="px-2.5 py-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 transition" title="Keluar dari Aplikasi">
                         <i class="ri-shut-down-line text-sm"></i>
+                        <span>Keluar</span>
                     </button>
                 </div>
             </div>

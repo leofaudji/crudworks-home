@@ -2,6 +2,7 @@
 import { AuthState } from './auth.js';
 import { escapeHtml, toast } from './utils.js';
 import { bindTaskbarExtras, getStartPinnedUrls, isStartPinned, pushClosedTab, reopenClosedTab, toggleStartMenuPin, toggleTaskbarAutoHide } from './windows-taskbar-extras.js';
+import { ensureTabSwitcherButton } from './windows-taskbar-power.js';
 
 class WindowsTaskbarMethods {
     initNavLayout() {
@@ -270,6 +271,7 @@ class WindowsTaskbarMethods {
                 </div>
             `;
         }).join('');
+        ensureTabSwitcherButton(this);
     }
 
     _startTaskbarClock() {
@@ -302,6 +304,7 @@ class WindowsTaskbarMethods {
                 ? pinnedItems.map((m) => `
                     <a href="${escapeHtml(m.url)}" onclick="App.toggleStartMenu(false)" class="start-menu-pinned-item" title="${escapeHtml(m.nama)}" aria-label="${escapeHtml(m.nama)}">
                         <i class="${escapeHtml(m.icon)}"></i>
+                        <span>${escapeHtml(m.nama)}</span>
                     </a>
                 `).join('')
                 : '<span class="text-[11px] text-slate-400">Arahkan kursor ke menu lalu klik ikon pin untuk menyematkan.</span>';
@@ -369,17 +372,39 @@ class WindowsTaskbarMethods {
         );
     }
 
+    _getStartCatMeta(rawName) {
+        const key = String(rawName || '').trim().toUpperCase();
+        const icons = {
+            UTAMA: 'ri-home-5-line',
+            PENJUALAN: 'ri-briefcase-4-line',
+            PROYEK: 'ri-folder-3-line',
+            OPERASIONAL: 'ri-server-line',
+            KEUANGAN: 'ri-wallet-3-line',
+            LAPORAN: 'ri-bar-chart-box-line',
+            SISTEM: 'ri-settings-4-line'
+        };
+        const title = key
+            ? key.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+            : 'Menu';
+        return {
+            title,
+            icon: icons[key] || 'ri-apps-2-line'
+        };
+    }
+
     _buildStartPanelRightHtml(cat) {
         if (!cat || !Array.isArray(cat.children)) return '';
+        const meta = this._getStartCatMeta(cat.nama);
+        const count = cat.children.length;
         let rightHtml = '';
         cat.children.forEach((item) => {
             if (item.children && item.children.length > 0) {
                 rightHtml += `
-                    <div class="start-menu-group">
+                    <div class="start-menu-group col-span-full">
                         <div class="start-menu-group-title">
                             <span>${escapeHtml(item.nama)}</span>
                         </div>
-                        <div class="start-menu-subitems grid grid-cols-1 gap-1">
+                        <div class="start-menu-subitems grid grid-cols-1 sm:grid-cols-2 gap-1">
                             ${item.children.map((sub) => {
                                 const pinned = isStartPinned(sub.url, this._flatMenuItems);
                                 return `
@@ -400,7 +425,7 @@ class WindowsTaskbarMethods {
                 const pinned = isStartPinned(item.url, this._flatMenuItems);
                 rightHtml += `
                     <a href="${escapeHtml(item.url)}" data-url="${escapeHtml(item.url)}" onclick="App.toggleStartMenu(false)"
-                       class="start-menu-item mb-1 ${this.currentRoute === item.url ? 'active' : ''}">
+                       class="start-menu-item ${this.currentRoute === item.url ? 'active' : ''}">
                         <span class="start-menu-icon"><i class="${escapeHtml(item.icon)}"></i></span>
                         <span class="flex-1 truncate">${escapeHtml(item.nama)}</span>
                         <button type="button" onclick="App.toggleStartPin('${escapeHtml(item.url)}', event)" class="start-menu-pin-btn ${pinned ? 'is-pinned' : ''}" title="${pinned ? 'Lepas sematan' : 'Sematkan ke Start Menu'}">
@@ -410,7 +435,16 @@ class WindowsTaskbarMethods {
                 `;
             }
         });
-        return `<div class="start-menu-main-items">${rightHtml}</div>`;
+        return `
+            <div class="flex items-center justify-between px-1.5 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <i class="${escapeHtml(meta.icon)} text-primary-600 dark:text-primary-400"></i>
+                    <span>${escapeHtml(meta.title)}</span>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400">${count} modul</span>
+            </div>
+            <div class="start-panel-right-grid">${rightHtml}</div>
+        `;
     }
 
     _renderStartMenuPanel(container, menus) {
@@ -434,16 +468,22 @@ class WindowsTaskbarMethods {
 
         const activeCat = categories.find((c) => c.id === this.activeStartPanelId) || categories[0];
 
-        const leftHtml = categories.map((cat) => `
+        const leftHtml = categories.map((cat) => {
+            const meta = this._getStartCatMeta(cat.nama);
+            return `
             <button type="button" data-cat-id="${cat.id}"
                 onmouseenter="App.selectStartPanelCat('${cat.id}', event)"
                 onfocus="App.selectStartPanelCat('${cat.id}', event)"
                 onclick="App.selectStartPanelCat('${cat.id}', event)"
                 class="start-panel-cat-btn ${cat.id === activeCat.id ? 'active' : ''}">
-                <span class="truncate">${escapeHtml(cat.nama)}</span>
-                <i class="ri-arrow-right-s-line text-xs opacity-60"></i>
+                <span class="inline-flex items-center gap-2 min-w-0">
+                    <i class="${escapeHtml(meta.icon)} text-sm opacity-75 shrink-0"></i>
+                    <span class="truncate">${escapeHtml(meta.title)}</span>
+                </span>
+                <span class="text-[10px] font-mono opacity-55 shrink-0">${cat.children.length}</span>
             </button>
-        `).join('');
+        `;
+        }).join('');
 
         const rightHtml = this._buildStartPanelRightHtml(activeCat);
 

@@ -251,10 +251,16 @@ html.dark .start-menu-pinned-section {
     border-bottom-color: #1e293b;
 }
 html.dark .start-menu-pinned-item {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+html.dark .start-menu-pinned-item i {
     color: #94a3b8;
 }
 html.dark .start-menu-pinned-item:hover {
-    background: #1e293b;
+    background: #0f172a;
+    border-color: #fb923c;
     color: #fb923c;
 }
 html.dark .start-menu-group {
@@ -267,6 +273,8 @@ html.dark .start-menu-group-icon {
     color: #94a3b8;
 }
 html.dark .start-menu-recent-item {
+    background: #1e293b;
+    border-color: #334155;
     color: #cbd5e1;
 }
 html.dark .start-menu-recent-heading,

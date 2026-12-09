@@ -156,54 +156,62 @@ export function _drawTimelineDiagramPdf(doc, margin, startY, contentWidth, timel
     const hHeaderTop = 5.2;
     const hHeaderSub = 5.0;
     const hHeader = hHeaderTop + hHeaderSub;
-
-    ensureQuoSpace(hHeader + 16.0);
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const bottomLimit = pageHeight - 16;
 
     let curY = startY;
-
-    doc.setFillColor(241, 245, 249);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
-    doc.rect(margin, curY, wNo, hHeader, 'FD');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.5);
-    doc.setTextColor(15, 23, 42);
-    doc.text('NO', margin + (wNo / 2), curY + (hHeader / 2) + 1.0, { align: 'center' });
-
-    doc.setFillColor(241, 245, 249);
-    doc.setDrawColor(203, 213, 225);
-    doc.rect(margin + wNo, curY, wKet, hHeader, 'FD');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.5);
-    doc.setTextColor(15, 23, 42);
-    doc.text('KETERANGAN', margin + wNo + (wKet / 2), curY + (hHeader / 2) + 1.0, { align: 'center' });
+    if (curY + hHeader + 14.0 > bottomLimit) {
+        doc.addPage();
+        curY = 16;
+    }
 
     const periodStartX = margin + wNo + wKet;
-    doc.setFillColor(241, 245, 249);
-    doc.setDrawColor(203, 213, 225);
-    doc.rect(periodStartX, curY, totalPeriodsW, hHeaderTop, 'FD');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.5);
-    doc.setTextColor(15, 23, 42);
-    doc.text(unitLabel, periodStartX + (totalPeriodsW / 2), curY + 3.5, { align: 'center' });
-
-    const subY = curY + hHeaderTop;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(6.0);
-    periods.forEach((p, idx) => {
-        const colX = periodStartX + (idx * wCol);
+    const drawGanttHeader = () => {
         doc.setFillColor(241, 245, 249);
         doc.setDrawColor(203, 213, 225);
-        doc.rect(colX, subY, wCol, hHeaderSub, 'FD');
+        doc.setLineWidth(0.25);
+        doc.rect(margin, curY, wNo, hHeader, 'FD');
 
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
         doc.setTextColor(15, 23, 42);
-        doc.text(String(p), colX + (wCol / 2), subY + 3.4, { align: 'center' });
-    });
+        doc.text('NO', margin + (wNo / 2), curY + (hHeader / 2) + 1.0, { align: 'center' });
 
-    curY += hHeader;
+        doc.setFillColor(241, 245, 249);
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(margin + wNo, curY, wKet, hHeader, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text('KETERANGAN', margin + wNo + (wKet / 2), curY + (hHeader / 2) + 1.0, { align: 'center' });
+
+        doc.setFillColor(241, 245, 249);
+        doc.setDrawColor(203, 213, 225);
+        doc.rect(periodStartX, curY, totalPeriodsW, hHeaderTop, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(unitLabel, periodStartX + (totalPeriodsW / 2), curY + 3.5, { align: 'center' });
+
+        const subY = curY + hHeaderTop;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.0);
+        periods.forEach((p, idx) => {
+            const colX = periodStartX + (idx * wCol);
+            doc.setFillColor(241, 245, 249);
+            doc.setDrawColor(203, 213, 225);
+            doc.rect(colX, subY, wCol, hHeaderSub, 'FD');
+
+            doc.setTextColor(15, 23, 42);
+            doc.text(String(p), colX + (wCol / 2), subY + 3.4, { align: 'center' });
+        });
+
+        curY += hHeader;
+    };
+
+    drawGanttHeader();
 
     rows.forEach(r => {
         doc.setFont('helvetica', 'bold');
@@ -217,7 +225,11 @@ export function _drawTimelineDiagramPdf(doc, margin, startY, contentWidth, timel
         const textH = (titleLines.length * 3.0) + (delivLines.length * 2.4);
         const rowH = Math.max(7.5, textH + 3.5);
 
-        ensureQuoSpace(rowH + 2.0);
+        if (curY + rowH > bottomLimit) {
+            doc.addPage();
+            curY = 16;
+            drawGanttHeader();
+        }
 
         doc.setFillColor(255, 255, 255);
         doc.setDrawColor(203, 213, 225);

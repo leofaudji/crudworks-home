@@ -1,5 +1,5 @@
 // assets/js/core/pdf/contract.js — Pembuat PDF Surat Perjanjian Kerja (Minimalist Legal Executive)
-import { _ensurePdfLibs, _drawDocumentWordmark, _drawDocumentCoverPage, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
+import { _ensurePdfLibs, _drawDocumentWordmark, _drawDocumentCoverPage, _setDocumentMetadata, _getBrandAccentRgb, _drawRunningHeader, _drawTableOfContentsPage, _buildDocVerificationCode, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
 
 /**
  * High-fidelity Contract / SPK PDF builder using jsPDF
@@ -24,17 +24,26 @@ export async function generateContractPdf(k, output = 'bloburl') {
     };
 
     // Halaman 1: Sampul Kontrak / SPK
+    _setDocumentMetadata(doc, {
+        title: `Perjanjian Kerja Sama — ${k.client_nama || k.nama_perusahaan || k.nomor_kontrak || 'SPK'}`,
+        subject: k.judul_kontrak || k.nama_project || 'Surat Perjanjian Kerja (SPK)',
+        author: companyInfo.name
+    });
     _drawDocumentCoverPage(doc, {
         title: 'PERJANJIAN KERJA SAMA',
         subtitle: k.judul_kontrak || k.nama_project || 'Surat Perjanjian Kerja (SPK)',
         recipientLabel: 'untuk:',
         recipientName: k.client_nama || k.nama_perusahaan || '-',
+        docNumber: k.nomor_kontrak || '',
+        docDate: k.tanggal_mulai || k.created_at || '',
         companyInfo,
         margin
     });
 
-    // Single crisp dark top rule (minimalist legal style)
-    doc.setFillColor(15, 23, 42);
+    const accentRgb = _getBrandAccentRgb();
+
+    // Single crisp brand accent top rule (minimalist legal style)
+    doc.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.rect(0, 0, pageWidth, 2.2, 'F');
 
     let y = 12;
@@ -66,7 +75,7 @@ export async function generateContractPdf(k, output = 'bloburl') {
     doc.text('SURAT PERJANJIAN KERJA', pageWidth - margin, rY, { align: 'right' });
 
     rY += 4.6;
-    doc.setFont('helvetica', 'bold');
+    doc.setFont('courier', 'bold');
     doc.setFontSize(8.8);
     doc.setTextColor(51, 65, 85);
     doc.text(String(k.nomor_kontrak || 'SPK-DRAFT'), pageWidth - margin, rY, { align: 'right' });
@@ -81,7 +90,7 @@ export async function generateContractPdf(k, output = 'bloburl') {
     doc.text(dateTxt, pageWidth - margin, rY, { align: 'right' });
 
     y = Math.max(leftEndY, rY) + 4;
-    doc.setDrawColor(15, 23, 42);
+    doc.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.setLineWidth(0.35);
     doc.line(margin, y, pageWidth - margin, y);
     y += 6;
@@ -226,13 +235,6 @@ export async function generateContractPdf(k, output = 'bloburl') {
     const addRunningPage = () => {
         doc.addPage();
         y = 18;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.5);
-        doc.setTextColor(148, 163, 184);
-        doc.text(`${companyInfo.name} · Surat Perjanjian Kerja ${k.nomor_kontrak || ''}`, margin, 11);
-        doc.setDrawColor(226, 232, 240);
-        doc.setLineWidth(0.2);
-        doc.line(margin, 13, pageWidth - margin, 13);
     };
 
     const ensureSpkSpace = (needH = 22) => {
@@ -241,6 +243,7 @@ export async function generateContractPdf(k, output = 'bloburl') {
         }
     };
 
+    const tocEntries = [{ label: '00. Komparisi & Para Pihak', page: 1 }];
     // Minimalist Editorial Section Header (Halaman baru default, atau lanjut di halaman yang sama jika startNewPage=false)
     const renderSectionHeading = (numStr, titleStr, startNewPage = true) => {
         if (startNewPage) {
@@ -249,6 +252,10 @@ export async function generateContractPdf(k, output = 'bloburl') {
             y += 4.0;
             ensureSpkSpace(42);
         }
+        tocEntries.push({
+            label: `${numStr}. ${titleStr}`,
+            page: Math.max(1, doc.internal.getNumberOfPages() - 1)
+        });
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
         doc.setTextColor(15, 23, 42);
@@ -577,14 +584,31 @@ export async function generateContractPdf(k, output = 'bloburl') {
     const sigMeta = [k.signed_by_position, k.signed_at ? `Disahkan ${_safeFormatDate(k.signed_at)}` : ''].filter(Boolean).join(' · ');
     if (sigMeta) doc.text(sigMeta, sigRightX, y + 38.5);
 
+    const hasToc = _drawTableOfContentsPage(doc, tocEntries, {
+        docTitle: 'PERJANJIAN KERJA SAMA',
+        docNumber: k.nomor_kontrak || '',
+        margin,
+        accentRgb
+    });
+
+    const verCode = _buildDocVerificationCode(k.nomor_kontrak, k.public_token);
     const totalPages = doc.internal.getNumberOfPages();
-    const contentPages = Math.max(1, totalPages - 1);
-    for (let i = 2; i <= totalPages; i++) {
+    const startPage = hasToc ? 3 : 2;
+    const contentPages = Math.max(1, totalPages - (startPage - 1));
+    for (let i = startPage; i <= totalPages; i++) {
         doc.setPage(i);
+        if (i > startPage) {
+            _drawRunningHeader(doc, {
+                leftText: `PERJANJIAN KERJA · ${k.nomor_kontrak || ''}`,
+                rightText: k.client_nama || k.nama_perusahaan || '',
+                margin,
+                accentRgb
+            });
+        }
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(148, 163, 184);
-        doc.text(`Dokumen Kontrak Digital ${k.nomor_kontrak || ''} · Halaman ${i - 1} dari ${contentPages}`, pageWidth / 2, pageHeight - 9, { align: 'center' });
+        doc.text(`Dokumen Kontrak Digital ${k.nomor_kontrak || ''} · ${verCode} · Halaman ${i - (startPage - 1)} dari ${contentPages}`, pageWidth / 2, pageHeight - 9, { align: 'center' });
     }
 
     const safeNo = String(k.nomor_kontrak || 'SPK').replace(/[\/\\:*?"<>|]/g, '-');

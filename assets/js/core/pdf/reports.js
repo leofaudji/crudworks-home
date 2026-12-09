@@ -1,6 +1,6 @@
 // assets/js/core/pdf/reports.js — Ekspor PDF Laporan Finansial
 import { formatDateTime } from "../utils.js";
-import { _ensurePdfLibs, _PDF_TONES, _drawCompanyLogo, _safeFormatDate } from "./shared.js";
+import { _ensurePdfLibs, _PDF_TONES, _drawCompanyLogo, _drawDocumentCoverPage, _setDocumentMetadata, _getBrandAccentRgb, _drawRunningHeader, _safeFormatDate } from "./shared.js";
 
 /**
  * Generate structured accounting PDF report using jsPDF + AutoTable (download or inline bloburl)
@@ -12,6 +12,7 @@ export async function exportPdf({
     orientation = 'portrait',
     output = 'download',
     showSignature = false,
+    coverPage = null,
     summaryCards = [],
     sections = []
 } = {}) {
@@ -33,6 +34,31 @@ export async function exportPdf({
     const companyLeaderTitle = window.App?.getSetting?.('company_leader_title', 'Finance & Operation') || 'Finance & Operation';
     const printedBy = window.App?.user?.nama_lengkap || window.App?.user?.username || 'Sistem';
     const printedAt = formatDateTime(new Date().toISOString().slice(0, 16).replace('T', ' '));
+
+    _setDocumentMetadata(doc, {
+        title: `${title} — ${companyName}`,
+        subject: subtitle || title,
+        author: companyName
+    });
+
+    if (coverPage) {
+        _drawDocumentCoverPage(doc, {
+            title: coverPage.title || title,
+            subtitle: coverPage.subtitle || subtitle,
+            recipientLabel: coverPage.recipientLabel || 'disiapkan untuk:',
+            recipientName: coverPage.recipientName || 'Direksi & Manajemen',
+            docNumber: coverPage.docNumber || '',
+            docDate: coverPage.docDate || '',
+            companyInfo: {
+                name: companyName,
+                address: companyAddress,
+                phone: companyPhone,
+                email: window.App?.getSetting?.('company_email', '') || '',
+                website: window.App?.getSetting?.('company_website', '') || ''
+            },
+            margin: 18
+        });
+    }
 
     // Top primary dual-accent bars (Seragam di semua dokumen)
     doc.setFillColor(15, 23, 42); // slate-900
@@ -279,17 +305,17 @@ export async function exportPdf({
             head: sec.head ? (Array.isArray(sec.head[0]) ? sec.head : [sec.head]) : undefined,
             body: bodyRows,
             foot: sec.foot ? (Array.isArray(sec.foot[0]) ? sec.foot : [sec.foot]) : undefined,
-            theme: 'grid',
+            theme: 'plain',
             showHead: 'everyPage',
             showFoot: 'lastPage',
-            margin: { left: margin, right: margin, top: 14, bottom: 16 },
+            margin: { left: margin, right: margin, top: 15, bottom: 16 },
             styles: {
                 font: 'helvetica',
                 fontSize: sec.fontSize || 7.8,
-                cellPadding: { top: 2.5, right: 2.8, bottom: 2.5, left: 2.8 },
+                cellPadding: { top: 2.8, right: 3.0, bottom: 2.8, left: 3.0 },
                 textColor: [30, 41, 59],
                 lineColor: [226, 232, 240],
-                lineWidth: 0.15,
+                lineWidth: { bottom: 0.18, top: 0, left: 0, right: 0 },
                 valign: 'middle'
             },
             headStyles: {
@@ -345,9 +371,20 @@ export async function exportPdf({
     }
 
     // Footer with page numbers across all pages
+    const accentRgb = _getBrandAccentRgb();
     const totalPages = doc.getNumberOfPages();
-    for (let p = 1; p <= totalPages; p++) {
+    const startPage = coverPage ? 2 : 1;
+    const contentPages = Math.max(1, totalPages - (startPage - 1));
+    for (let p = startPage; p <= totalPages; p++) {
         doc.setPage(p);
+        if (p > startPage) {
+            _drawRunningHeader(doc, {
+                leftText: title,
+                rightText: subtitle || companyName,
+                margin,
+                accentRgb
+            });
+        }
         doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.25);
         doc.line(margin, pageHeight - 11.5, pageWidth - margin, pageHeight - 11.5);
@@ -356,7 +393,7 @@ export async function exportPdf({
         doc.setFontSize(7.2);
         doc.setTextColor(100, 116, 139);
         doc.text(`${companyName} · ${title}`, margin, pageHeight - 7);
-        doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 7, { align: 'right' });
+        doc.text(`Halaman ${p - (startPage - 1)} dari ${contentPages}`, pageWidth - margin, pageHeight - 7, { align: 'right' });
     }
 
     const outName = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;

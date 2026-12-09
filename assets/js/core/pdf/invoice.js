@@ -1,5 +1,5 @@
 // assets/js/core/pdf/invoice.js — Pembuat PDF Faktur Tagihan & Kuitansi Pembayaran
-import { _ensurePdfLibs, _drawDocumentWordmark, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
+import { _ensurePdfLibs, _drawDocumentWordmark, _setDocumentMetadata, _getBrandAccentRgb, _drawRunningHeader, _drawAccentCalloutBox, _buildDocVerificationCode, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
 
 /**
  * High-fidelity Invoice PDF builder using jsPDF & AutoTable
@@ -22,8 +22,16 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
         tagline: c.company_tagline || window.App?.getSetting?.('company_tagline', '') || ''
     };
 
-    // Single crisp dark top rule (Minimalist Executive)
-    doc.setFillColor(15, 23, 42);
+    _setDocumentMetadata(doc, {
+        title: `Faktur ${inv.nomor_invoice || ''} — ${inv.nama_perusahaan || ''}`,
+        subject: 'Faktur Tagihan Resmi',
+        author: companyInfo.name
+    });
+
+    const accentRgb = _getBrandAccentRgb();
+
+    // Single crisp brand accent top rule (Minimalist Executive)
+    doc.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.rect(0, 0, pageWidth, 2.2, 'F');
 
     let y = 12;
@@ -131,11 +139,8 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
     const neededRightH = 5.5 + 4.4 + (projLines.length * 4.4) + 1.2 + (totalTagihanLines.length * 3.8) + 1.0 + (sisaTagihanLines.length * 3.8) + 4.5;
     const clientBoxH = Math.max(25, neededLeftH, neededRightH);
 
-    // Monochrome Minimalist Container
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
-    doc.roundedRect(margin, y, contentWidth, clientBoxH, 1.5, 1.5, 'FD');
+    // Modern Left-Accent Recipient Callout
+    _drawAccentCalloutBox(doc, margin, y, contentWidth, clientBoxH, { accentRgb });
 
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.25);
@@ -223,15 +228,15 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
         startY: y,
         head: [['No', 'Deskripsi Layanan / Pekerjaan', 'Qty', 'Satuan', 'Harga Satuan', 'Subtotal']],
         body: tableBody.length ? tableBody : [['1', 'Layanan standar', '1', 'unit', _safeFormatIDR(inv.total_tagihan), _safeFormatIDR(inv.total_tagihan)]],
-        theme: 'grid',
-        margin: { left: margin, right: margin, bottom: 20 },
+        theme: 'plain',
+        margin: { left: margin, right: margin, top: 15, bottom: 20 },
         styles: {
             font: 'helvetica',
             fontSize: 8.2,
             cellPadding: { top: 3.2, right: 3.5, bottom: 3.2, left: 3.5 },
             textColor: [30, 41, 59],
-            lineColor: [203, 213, 225],
-            lineWidth: 0.2,
+            lineColor: [226, 232, 240],
+            lineWidth: { bottom: 0.2, top: 0, left: 0, right: 0 },
             valign: 'middle'
         },
         headStyles: {
@@ -270,6 +275,10 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
     if (Number(inv.total_dibayar) > 0) {
         calcRows.push(['Telah Dibayar:', _safeFormatIDR(inv.total_dibayar)]);
     }
+    if (inv.pph23_bupot_status === 'diterima') {
+        const bupotLabel = inv.pph23_bupot_nomor ? `${inv.pph23_bupot_nomor} · ${_safeFormatIDR(inv.pph23_nominal || 0)}` : _safeFormatIDR(inv.pph23_nominal || 0);
+        calcRows.push(['Bupot PPh 23:', bupotLabel]);
+    }
     calcRows.push(['Sisa Kewajiban:', _safeFormatIDR(inv.sisa_tagihan ?? inv.total_tagihan)]);
 
     const terbilangW = contentWidth - summaryW - 8;
@@ -299,10 +308,7 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
     }
 
     const startSummaryY = y;
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
-    doc.roundedRect(summaryX, startSummaryY, summaryW, summaryBoxH, 1.5, 1.5, 'FD');
+    _drawAccentCalloutBox(doc, summaryX, startSummaryY, summaryW, summaryBoxH, { accentRgb });
 
     let sumRowY = startSummaryY + 5.2;
     calcRows.forEach(([lbl, val]) => {
@@ -315,7 +321,7 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
         }
 
         doc.setFont('helvetica', (isGrand || isSisa) ? 'bold' : 'normal');
-        doc.setFontSize((isGrand || isSisa) ? 8.8 : 7.8);
+        doc.setFontSize((isGrand || isSisa) ? 9.6 : 7.8);
         if (isGrand) {
             doc.setTextColor(15, 23, 42);
         } else if (isSisa && Number(inv.sisa_tagihan) > 0) {
@@ -445,17 +451,26 @@ export async function generateInvoicePdf(inv, output = 'bloburl') {
     // Apply Document Watermark across all pages (LUNAS / SEBAGIAN / DIBATALKAN / DRAFT)
     _applyDocumentWatermark(doc, inv.status, 'invoice');
 
-    // Multi-page Running Footer
+    // Multi-page Running Header (p >= 2) & Footer
+    const verCode = _buildDocVerificationCode(inv.nomor_invoice, inv.public_token);
     const totalPages = doc.getNumberOfPages();
     for (let p = 1; p <= totalPages; p++) {
         doc.setPage(p);
+        if (p >= 2) {
+            _drawRunningHeader(doc, {
+                leftText: `FAKTUR TAGIHAN · ${inv.nomor_invoice || ''}`,
+                rightText: inv.nama_perusahaan || '',
+                margin,
+                accentRgb
+            });
+        }
         doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.25);
         doc.line(margin, pageHeight - 10, pageWidth - margin, pageHeight - 10);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.2);
         doc.setTextColor(148, 163, 184);
-        doc.text(`${companyInfo.name} · Faktur Tagihan ${inv.nomor_invoice}`, margin, pageHeight - 6.5);
+        doc.text(`${companyInfo.name} · Faktur Tagihan ${inv.nomor_invoice} · ${verCode}`, margin, pageHeight - 6.5);
         doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
     }
 

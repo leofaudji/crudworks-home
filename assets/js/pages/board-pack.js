@@ -150,6 +150,13 @@ async function buildBoardPackPdf(outputMode, btn) {
             orientation: 'portrait',
             output: outputMode,
             showSignature: true,
+            coverPage: {
+                title: 'LAPORAN EKSEKUTIF BULANAN',
+                subtitle: `Board Pack Direksi — ${packData.month}`,
+                recipientLabel: 'disiapkan untuk:',
+                recipientName: 'Direksi & Manajemen',
+                docDate: packData.period_end || ''
+            },
             summaryCards: [
                 { label: 'Omzet Faktur', value: App.formatIDR(s.omzet_penjualan || 0), tone: 'indigo' },
                 { label: 'Kas Masuk', value: App.formatIDR(s.kas_masuk || 0), tone: 'emerald' },

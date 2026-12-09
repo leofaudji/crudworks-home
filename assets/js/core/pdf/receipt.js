@@ -1,5 +1,5 @@
 // assets/js/core/pdf/receipt.js
-import { _ensurePdfLibs, _drawDocumentWordmark, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
+import { _ensurePdfLibs, _drawDocumentWordmark, _setDocumentMetadata, _getBrandAccentRgb, _drawAccentCalloutBox, _buildDocVerificationCode, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang } from "./shared.js";
 
 /**
  * High-fidelity Payment Receipt (Kwitansi) PDF builder
@@ -22,8 +22,16 @@ export async function generatePaymentReceiptPdf(p, output = 'bloburl') {
         tagline: (p.company?.company_tagline) || window.App?.getSetting?.('company_tagline', '') || ''
     };
 
-    // Single crisp dark top rule (Minimalist Executive)
-    doc.setFillColor(15, 23, 42);
+    _setDocumentMetadata(doc, {
+        title: `Kuitansi ${p.nomor_pembayaran || ''} — ${p.nama_perusahaan || ''}`,
+        subject: 'Kuitansi Pembayaran Resmi',
+        author: companyInfo.name
+    });
+
+    const accentRgb = _getBrandAccentRgb();
+
+    // Single crisp brand accent top rule (Minimalist Executive)
+    doc.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.rect(0, 0, pageWidth, 2.2, 'F');
 
     let y = 12;
@@ -116,11 +124,8 @@ export async function generatePaymentReceiptPdf(p, output = 'bloburl') {
     const neededRightH = 5.5 + 4.4 + (invLines.length * 4.4) + 1.2 + (tagihanLines.length * 3.8) + 1.0 + (metodeLines.length * 3.8) + 4.5;
     const clientBoxH = Math.max(25, neededLeftH, neededRightH);
 
-    // Monochrome Minimalist Container
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
-    doc.roundedRect(margin, y, contentWidth, clientBoxH, 1.5, 1.5, 'FD');
+    // Modern Left-Accent Recipient Callout
+    _drawAccentCalloutBox(doc, margin, y, contentWidth, clientBoxH, { accentRgb });
 
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.25);
@@ -246,6 +251,10 @@ export async function generatePaymentReceiptPdf(p, output = 'bloburl') {
         ['Diterima Transaksi Ini:', _safeFormatIDR(p.jumlah_bayar)],
         ['Sisa Saldo Tagihan:', sisaText]
     ];
+    if (p.pph23_bupot_status === 'diterima') {
+        const bupotText = p.pph23_bupot_nomor ? `${p.pph23_bupot_nomor} · ${_safeFormatIDR(p.pph23_nominal || 0)}` : _safeFormatIDR(p.pph23_nominal || 0);
+        calcRows.push(['Bupot PPh 23 Diterima:', bupotText]);
+    }
 
     const terbilangW = contentWidth - summaryW - 8;
     doc.setFont('helvetica', 'bolditalic');
@@ -369,6 +378,7 @@ export async function generatePaymentReceiptPdf(p, output = 'bloburl') {
     _applyDocumentWatermark(doc, 'lunas', 'invoice');
 
     // Running Footer
+    const verCode = _buildDocVerificationCode(p.nomor_pembayaran, p.nomor_invoice);
     const totalPages = doc.getNumberOfPages();
     for (let pg = 1; pg <= totalPages; pg++) {
         doc.setPage(pg);
@@ -378,7 +388,7 @@ export async function generatePaymentReceiptPdf(p, output = 'bloburl') {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.2);
         doc.setTextColor(148, 163, 184);
-        doc.text(`${companyInfo.name} · Kuitansi Resmi ${p.nomor_pembayaran}`, margin, pageHeight - 6.5);
+        doc.text(`${companyInfo.name} · Kuitansi Resmi ${p.nomor_pembayaran} · ${verCode}`, margin, pageHeight - 6.5);
         doc.text(`Halaman ${pg} dari ${totalPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
     }
 

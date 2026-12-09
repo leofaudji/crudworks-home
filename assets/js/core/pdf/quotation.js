@@ -1,5 +1,5 @@
 // assets/js/core/pdf/quotation.js — Pembuat PDF & Word Surat Penawaran Harga (SPH)
-import { _ensurePdfLibs, _drawDocumentWordmark, _drawDocumentCoverPage, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang, escapeHtml, createMinimalProseRenderer } from "./shared.js";
+import { _ensurePdfLibs, _drawDocumentWordmark, _drawDocumentCoverPage, _setDocumentMetadata, _getBrandAccentRgb, _drawRunningHeader, _drawAccentCalloutBox, _drawTableOfContentsPage, _buildDocVerificationCode, _applyDocumentWatermark, _safeFormatDate, _safeFormatIDR, terbilang, escapeHtml, createMinimalProseRenderer } from "./shared.js";
 import { parseTimelineGantt, parseTimelineStages, _drawTimelineDiagramPdf } from "../utils.js";
 
 export async function generateQuotationPdf(quo, output = 'bloburl') {
@@ -24,17 +24,27 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
     const coverServiceName = String(
         quo.nama_project || (quo.items || []).find((item) => item?.deskripsi)?.deskripsi || 'Pengembangan Sistem & Layanan IT'
     ).trim();
+    _setDocumentMetadata(doc, {
+        title: `Proposal Penawaran — ${quo.nama_perusahaan || quo.nomor_penawaran || 'SPH'}`,
+        subject: coverServiceName,
+        author: companyInfo.name
+    });
     _drawDocumentCoverPage(doc, {
         title: 'PROPOSAL PENAWARAN',
         subtitle: coverServiceName,
         recipientLabel: 'untuk:',
         recipientName: quo.nama_perusahaan || '-',
+        docNumber: quo.nomor_penawaran || '',
+        revisionNo: quo.revision_no || 0,
+        docDate: quo.tanggal_penawaran || '',
         companyInfo,
         margin
     });
 
-    // Single crisp dark top rule (Minimalist Executive)
-    doc.setFillColor(15, 23, 42);
+    const accentRgb = _getBrandAccentRgb();
+
+    // Single crisp brand accent top rule (Minimalist Executive)
+    doc.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.rect(0, 0, pageWidth, 2.2, 'F');
 
     let y = 12;
@@ -64,7 +74,7 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
     doc.text('SURAT PENAWARAN HARGA', pageWidth - margin, rY, { align: 'right' });
 
     rY += 4.6;
-    doc.setFont('helvetica', 'bold');
+    doc.setFont('courier', 'bold');
     doc.setFontSize(8.8);
     doc.setTextColor(51, 65, 85);
     doc.text(String(quo.nomor_penawaran || 'QUO-DRAFT'), pageWidth - margin, rY, { align: 'right' });
@@ -76,7 +86,7 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
     doc.text(`Tanggal Terbit: ${_safeFormatDate(quo.tanggal_penawaran)} · Berlaku s/d: ${_safeFormatDate(quo.berlaku_hingga)}`, pageWidth - margin, rY, { align: 'right' });
 
     y = Math.max(leftEndY, rY) + 4;
-    doc.setDrawColor(15, 23, 42);
+    doc.setDrawColor(accentRgb[0], accentRgb[1], accentRgb[2]);
     doc.setLineWidth(0.35);
     doc.line(margin, y, pageWidth - margin, y);
     y += 4.5;
@@ -126,11 +136,8 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
     const neededRightH = 5.5 + 4.5 + (projLines.length * 4.6) + 1.4 + (estimasiLines.length * 3.9) + 1.0 + (statusLines.length * 3.7) + 3.5;
     const clientBoxH = Math.max(24, neededLeftH, neededRightH);
 
-    // Box Container monokrom (seragam dengan SPK)
-    doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
-    doc.roundedRect(margin, y, contentWidth, clientBoxH, 1.5, 1.5, 'FD');
+    // Callout penerima beraksen garis kiri (modern editorial)
+    _drawAccentCalloutBox(doc, margin, y, contentWidth, clientBoxH, { accentRgb });
 
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.25);
@@ -208,20 +215,17 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
         if (y + needH > pageHeight - 16) {
             doc.addPage();
             y = 16;
-            // Running header for subsequent pages
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(7.5);
-            doc.setTextColor(148, 163, 184);
-            doc.text(`${companyInfo.name} · Dokumen Penawaran ${quo.nomor_penawaran}`, margin, 10);
-            doc.setDrawColor(226, 232, 240);
-            doc.setLineWidth(0.2);
-            doc.line(margin, 12, pageWidth - margin, 12);
         }
     };
 
+    const tocEntries = [];
     // Minimalist Editorial Section Header (Centered + bottom hairline, seragam dengan SPK)
     const renderSectionBanner = (numStr, titleStr) => {
         ensureQuoSpace(28);
+        tocEntries.push({
+            label: `${numStr}. ${titleStr}`,
+            page: Math.max(1, doc.getNumberOfPages() - 1)
+        });
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(9.5);
         doc.setTextColor(15, 23, 42);
@@ -296,15 +300,15 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
         startY: y,
         head: [['No', 'Ruang Lingkup / Layanan', 'Qty', 'Satuan', 'Biaya Satuan', 'Subtotal Biaya']],
         body: tableBody.length ? tableBody : [['1', 'Estimasi Layanan Sistem', '1', 'Paket', _safeFormatIDR(quo.total_penawaran), _safeFormatIDR(quo.total_penawaran)]],
-        theme: 'grid',
-        margin: { left: margin, right: margin, bottom: 20 },
+        theme: 'plain',
+        margin: { left: margin, right: margin, top: 15, bottom: 20 },
         styles: {
             font: 'helvetica',
             fontSize: 8.6,
-            cellPadding: { top: 3.6, right: 2.8, bottom: 3.6, left: 2.8 },
+            cellPadding: { top: 3.4, right: 3.0, bottom: 3.4, left: 3.0 },
             textColor: [30, 41, 59],
-            lineColor: [203, 213, 225],
-            lineWidth: 0.2,
+            lineColor: [226, 232, 240],
+            lineWidth: { bottom: 0.2, top: 0, left: 0, right: 0 },
             valign: 'middle'
         },
         headStyles: {
@@ -388,18 +392,10 @@ export async function generateQuotationPdf(quo, output = 'bloburl') {
     y = startSummaryY + summaryBoxH + 6.5;
 
     // ========================================================
-    // HALAMAN 2: PASAL-PASAL LEGALITAS, PEMBAYARAN & PENGESAHAN
+    // HALAMAN SELANJUTNYA: PASAL-PASAL LEGALITAS & PENGESAHAN
     // ========================================================
     doc.addPage();
     y = 16;
-    // Running header resmi halaman kedua
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.5);
-    doc.setTextColor(148, 163, 184);
-    doc.text(`${companyInfo.name} · Dokumen Penawaran Resmi ${quo.nomor_penawaran}`, margin, 10);
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.2);
-    doc.line(margin, 12, pageWidth - margin, 12);
 
     // 4. Bab 03: Pasal-Pasal Hak & Kewajiban Para Pihak (Lisensi Pemakai Akhir & Tanpa Source Code)
     let rawPasal = quo.pasal_hak_kewajiban || '';
@@ -490,19 +486,37 @@ PASAL 3 — GARANSI SISTEM & DUKUNGAN PEMELIHARAAN
     // Apply Document Watermark across all pages (DISETUJUI / DITOLAK / DRAFT / DIBATALKAN / KADALUARSA)
     _applyDocumentWatermark(doc, quo.status, 'quotation');
 
-    // Multi-page Running Footer (skip cover page 1)
+    // Sisipkan halaman Daftar Isi tepat setelah Sampul
+    const hasToc = _drawTableOfContentsPage(doc, tocEntries, {
+        docTitle: 'PROPOSAL PENAWARAN',
+        docNumber: quo.nomor_penawaran || '',
+        margin,
+        accentRgb
+    });
+
+    // Multi-page Running Header & Footer (skip Sampul p=1 dan Daftar Isi p=2)
+    const verCode = _buildDocVerificationCode(quo.nomor_penawaran, quo.public_token);
     const totalPages = doc.getNumberOfPages();
-    const contentPages = Math.max(1, totalPages - 1);
-    for (let p = 2; p <= totalPages; p++) {
+    const startPage = hasToc ? 3 : 2;
+    const contentPages = Math.max(1, totalPages - (startPage - 1));
+    for (let p = startPage; p <= totalPages; p++) {
         doc.setPage(p);
+        if (p > startPage) {
+            _drawRunningHeader(doc, {
+                leftText: `PROPOSAL PENAWARAN · ${quo.nomor_penawaran || ''}`,
+                rightText: quo.nama_perusahaan || '',
+                margin,
+                accentRgb
+            });
+        }
         doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.25);
         doc.line(margin, pageHeight - 10, pageWidth - margin, pageHeight - 10);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(148, 163, 184);
-        doc.text(`${companyInfo.name} · Dokumen Penawaran Resmi ${quo.nomor_penawaran}`, margin, pageHeight - 6.5);
-        doc.text(`Halaman ${p - 1} dari ${contentPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
+        doc.text(`${companyInfo.name} · ${quo.nomor_penawaran} · ${verCode}`, margin, pageHeight - 6.5);
+        doc.text(`Halaman ${p - (startPage - 1)} dari ${contentPages}`, pageWidth - margin, pageHeight - 6.5, { align: 'right' });
     }
 
     const safeFilename = `penawaran_${String(quo.nomor_penawaran || 'quotation').replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;

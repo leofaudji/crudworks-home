@@ -105,8 +105,9 @@ function _renderNotifList() {
 export async function loadNotifications() {
     if (!hasPerm('dashboard.view')) return;
     const badge = document.getElementById('topbar-notif-badge');
+    const trayBadge = document.getElementById('taskbar-tray-bell-badge');
     const list = document.getElementById('topbar-notif-list');
-    if (!badge || !list) return;
+    if (!list) return;
 
     const [dashRes, inAppRes] = await Promise.all([
         api('dashboard/notifications', { cache: false, silent: true }),
@@ -116,14 +117,20 @@ export async function loadNotifications() {
     const inAppData = inAppRes?.success && inAppRes.data ? inAppRes.data : { unread_count: 0, items: [] };
 
     const totalBadge = (Number(dashData.total_badge) || 0) + (Number(inAppData.unread_count) || 0);
-    if (totalBadge > 0) {
-        badge.textContent = totalBadge > 99 ? '99+' : String(totalBadge);
-        badge.classList.remove('hidden');
-        badge.style.display = 'inline-flex';
-    } else {
-        badge.classList.add('hidden');
-        badge.style.display = 'none';
-    }
+    const badgeText = totalBadge > 99 ? '99+' : String(totalBadge);
+    [badge, trayBadge].forEach((b) => {
+        if (!b) return;
+        if (totalBadge > 0) {
+            b.textContent = badgeText;
+            b.classList.remove('hidden');
+            b.classList.add('inline-flex');
+            b.style.display = 'inline-flex';
+        } else {
+            b.classList.add('hidden');
+            b.classList.remove('inline-flex');
+            b.style.display = 'none';
+        }
+    });
 
     _notifCache = {
         alerts: dashData.alerts || [],
@@ -149,15 +156,20 @@ export function toggleNotifications(e) {
     const pop = document.getElementById('topbar-notif-popover');
     if (!pop) return;
     const willOpen = pop.classList.contains('hidden');
+    if (willOpen) {
+        const isBottom = document.body.classList.contains('layout-bottom');
+        pop.style.top = isBottom ? 'auto' : '64px';
+        pop.style.bottom = isBottom ? '62px' : 'auto';
+    }
     pop.classList.toggle('hidden');
     if (willOpen) {
         loadNotifications();
         if (!_notifOutsideBound) {
             _notifOutsideBound = true;
             document.addEventListener('click', (evt) => {
-                const wrapper = document.getElementById('topbar-notif-wrapper');
                 const p = document.getElementById('topbar-notif-popover');
-                if (wrapper && p && !p.classList.contains('hidden') && !wrapper.contains(evt.target)) {
+                const bell = evt.target?.closest?.('#taskbar-tray-bell');
+                if (p && !p.classList.contains('hidden') && !p.contains(evt.target) && !bell) {
                     p.classList.add('hidden');
                 }
             });

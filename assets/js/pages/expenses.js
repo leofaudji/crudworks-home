@@ -248,8 +248,26 @@ export async function init(container) {
         end: { stateKey: 'end_date', elId: 'filter-exp-end' }
     });
 
+    document.getElementById('expense-tbody')?.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, select, input')) return;
+        const tr = e.target.closest('tr[data-row-id]');
+        if (tr) openExpenseQuickDrawer(tr.dataset.rowId);
+    });
+
     // Initial load
     await Promise.all([loadExpenseSummary(), loadExpenses()]);
+}
+
+async function openExpenseQuickDrawer(id) {
+    if (!id) return;
+    App.openDrawer('Memuat Pengeluaran…', '<div class="py-10 text-center text-xs text-slate-400">Mengambil rincian pengeluaran…</div>');
+    const res = await App.api(`expenses/${id}`);
+    if (!res?.success || !res.data) {
+        App.closeDrawer();
+        return;
+    }
+    const { showExpenseQuickDrawer } = await import('../core/quick-preview.js');
+    showExpenseQuickDrawer(res.data);
 }
 
 async function loadMasterCategories() {
@@ -347,7 +365,7 @@ async function loadExpenses() {
     }
 
     tbody.innerHTML = items.map(exp => `
-        <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+        <tr data-row-id="${exp.id}" class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition cursor-pointer">
             <td class="py-3.5 px-6 font-mono font-bold text-slate-900 dark:text-white">
                 ${exp.nomor_pengeluaran}
             </td>

@@ -1,6 +1,6 @@
 [
     {
-        "nama": "NAVIGASI UTAMA",
+        "nama": "UTAMA",
         "is_header": 1,
         "children": [
             {
@@ -27,7 +27,7 @@
         ]
     },
     {
-        "nama": "PENJUALAN & CRM",
+        "nama": "PENJUALAN",
         "is_header": 1,
         "children": [
             {
@@ -61,7 +61,7 @@
         ]
     },
     {
-        "nama": "PROYEK & PRODUKSI",
+        "nama": "PROYEK",
         "is_header": 1,
         "children": [
             {
@@ -81,7 +81,7 @@
         ]
     },
     {
-        "nama": "OPERASIONAL & INFRASTRUKTUR",
+        "nama": "OPERASIONAL",
         "is_header": 1,
         "children": [
             {
@@ -129,7 +129,7 @@
         ]
     },
     {
-        "nama": "KEUANGAN & PENAGIHAN",
+        "nama": "KEUANGAN",
         "is_header": 1,
         "children": [
             {
@@ -170,7 +170,7 @@
         ]
     },
     {
-        "nama": "LAPORAN & ANALISIS",
+        "nama": "LAPORAN",
         "is_header": 1,
         "children": [
             {
@@ -218,7 +218,7 @@
         ]
     },
     {
-        "nama": "SISTEM & PENGATURAN",
+        "nama": "SISTEM",
         "is_header": 1,
         "children": [
             {

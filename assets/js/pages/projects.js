@@ -215,7 +215,12 @@ export async function init(container) {
 
     document.getElementById('projects-tbody')?.addEventListener('click', (e) => {
         const trigger = e.target.closest('[data-project-menu]');
-        if (!trigger) return;
+        if (!trigger) {
+            if (e.target.closest('button, a, select, input')) return;
+            const row = e.target.closest('tr[data-row-id]');
+            if (row) openProjectQuickDrawer(row.dataset.rowId);
+            return;
+        }
         const p = projectsById.get(Number(trigger.dataset.projectMenu));
         if (!p) return;
         App.toggleTableActionMenu(trigger, e, [
@@ -297,7 +302,7 @@ async function loadProjects() {
     tbody.innerHTML = projects.map(p => {
         const shortGit = p.git_repo_url ? String(p.git_repo_url).replace(/^https?:\/\/(github\.com|gitlab\.com|bitbucket\.org)\//i, '').replace(/\.git$/i, '') : '-';
         return `
-            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <tr data-row-id="${p.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer">
                 <td class="py-3.5 px-4">
                     <div class="font-bold text-slate-900 dark:text-white leading-snug">${p.nama_project}</div>
                     <div class="text-xs font-mono text-primary-600 dark:text-primary-400">${p.kode_project}</div>
@@ -465,6 +470,18 @@ function renderProjectQuickAction(p) {
         return `<a href="#/quotations" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-semibold transition"><i class="ri-file-paper-2-line"></i><span>Lihat SPH</span></a>`;
     }
     return '';
+}
+
+async function openProjectQuickDrawer(id) {
+    if (!id) return;
+    App.openDrawer('Memuat Detail Proyek…', '<div class="py-10 text-center text-xs text-slate-400">Mengambil rincian proyek…</div>');
+    const res = await App.api(`projects/${id}`);
+    if (!res?.success || !res.data) {
+        App.closeDrawer();
+        return;
+    }
+    const { showProjectQuickDrawer } = await import('../core/quick-preview.js');
+    showProjectQuickDrawer(res.data);
 }
 
 function openProjectModal(project = null) {

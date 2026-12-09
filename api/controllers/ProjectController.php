@@ -291,6 +291,36 @@ if ($id && is_numeric($id)) {
             [$projectId]
         );
         if (!$project) errorResponse('Proyek tidak ditemukan', 404);
+
+        $invoices = $db->fetchAll(
+            "SELECT id, nomor_invoice, tanggal_invoice, tanggal_jatuh_tempo, total_tagihan, sisa_tagihan, status
+             FROM invoices
+             WHERE project_id = ? AND status != 'batal'
+             ORDER BY tanggal_invoice DESC, id DESC",
+            [$projectId]
+        );
+        $payments = $db->fetchAll(
+            "SELECT py.id, py.nomor_pembayaran, py.tanggal_bayar, py.jumlah_bayar, inv.nomor_invoice, pm.nama_metode
+             FROM payments py
+             JOIN invoices inv ON py.invoice_id = inv.id
+             LEFT JOIN payment_methods pm ON py.payment_method_id = pm.id
+             WHERE inv.project_id = ?
+             ORDER BY py.tanggal_bayar DESC, py.id DESC",
+            [$projectId]
+        );
+        $totalPiutang = 0.0;
+        foreach ($invoices as $inv) {
+            if (!in_array($inv['status'], ['lunas', 'batal', 'draft'], true)) {
+                $totalPiutang += max(0.0, (float)($inv['sisa_tagihan'] ?? 0));
+            }
+        }
+        $totalTerbayar = array_reduce($payments, fn($s, $py) => $s + (float)($py['jumlah_bayar'] ?? 0), 0.0);
+
+        $project['invoices'] = $invoices;
+        $project['payments'] = $payments;
+        $project['total_piutang'] = round($totalPiutang, 2);
+        $project['total_terbayar'] = round($totalTerbayar, 2);
+
         successResponse($project);
     }
 

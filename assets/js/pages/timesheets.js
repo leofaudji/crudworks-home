@@ -36,46 +36,26 @@ export async function init(container) {
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-primary-500/10 text-primary-600 flex items-center justify-center text-2xl font-bold">
-                        <i class="ri-timer-2-line"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Jam Tercatat</span>
-                        <div id="kpi-total-jam" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-0.5">0 Jam</div>
-                    </div>
+            <!-- KPI Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div class="p-4 sm:p-5">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Jam Tercatat</span>
+                    <div id="kpi-total-jam" class="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white mt-1.5">0 Jam</div>
                 </div>
 
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-2xl font-bold">
-                        <i class="ri-money-dollar-circle-line"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Jam Dapat Ditagih</span>
-                        <div id="kpi-billable-jam" class="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">0 Jam</div>
-                    </div>
+                <div class="p-4 sm:p-5">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Jam Dapat Ditagih</span>
+                    <div id="kpi-billable-jam" class="text-xl sm:text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1.5">0 Jam</div>
                 </div>
 
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-2xl font-bold">
-                        <i class="ri-wallet-3-line"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Estimasi Belum Ditagih</span>
-                        <div id="kpi-unbilled-amount" class="text-xl font-black font-mono text-amber-600 dark:text-amber-400 mt-0.5">Rp 0</div>
-                    </div>
+                <div class="p-4 sm:p-5">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Estimasi Belum Ditagih</span>
+                    <div id="kpi-unbilled-amount" class="text-xl sm:text-2xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1.5">Rp 0</div>
                 </div>
 
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-500/10 text-slate-600 flex items-center justify-center text-2xl font-bold">
-                        <i class="ri-draft-line"></i>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Entri Draf / Perlu Review</span>
-                        <div id="kpi-draft-count" class="text-xl font-black font-mono text-slate-700 dark:text-slate-300 mt-0.5">0 Sesi</div>
-                    </div>
+                <div class="p-4 sm:p-5">
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Entri Draf / Perlu Review</span>
+                    <div id="kpi-draft-count" class="text-xl sm:text-2xl font-black font-mono text-slate-700 dark:text-slate-300 mt-1.5">0 Sesi</div>
                 </div>
             </div>
 

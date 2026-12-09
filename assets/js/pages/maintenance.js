@@ -337,7 +337,7 @@ async function loadMaintenanceList() {
         }
 
         return `
-            <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+            <tr data-row-id="${m.id}" class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition cursor-pointer">
                 <td class="py-3.5 pl-6 pr-4 align-middle min-w-[200px] max-w-[260px]">
                     <div class="font-bold text-slate-900 dark:text-white leading-snug">${m.nama_aset}</div>
                     ${m.domain_name ? `<div class="text-[11px] font-mono text-primary-600 truncate mt-0.5" title="${App.escapeHtml(m.domain_name)}">${m.domain_name}</div>` : ''}
@@ -388,6 +388,20 @@ async function loadMaintenanceList() {
             </tr>
         `;
     }).join('');
+
+    const tbodyEl = document.getElementById('sla-tbody');
+    if (tbodyEl && !tbodyEl.dataset.qpBound) {
+        tbodyEl.dataset.qpBound = '1';
+        tbodyEl.addEventListener('click', async (e) => {
+            if (e.target.closest('button, a, input, select')) return;
+            const tr = e.target.closest('tr[data-row-id]');
+            if (!tr) return;
+            const res = await App.api(`maintenance/${tr.dataset.rowId}`);
+            if (!res?.success || !res.data) return;
+            const { showMaintenanceQuickDrawer } = await import('../core/quick-preview-ops.js');
+            showMaintenanceQuickDrawer(res.data);
+        });
+    }
 
     renderPagination(pagination);
 }

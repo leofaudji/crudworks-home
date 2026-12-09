@@ -24,7 +24,7 @@ export async function init(container) {
                 </div>
             </div>
 
-            <div id="bp-kpi-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+            <div id="bp-kpi-grid" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden"></div>
             <div id="bp-sections" class="space-y-4">
                 <div class="py-12 text-center text-xs text-slate-400"><i class="ri-loader-4-line animate-spin text-xl block mb-2"></i>Menyusun laporan direksi...</div>
             </div>
@@ -53,16 +53,16 @@ function renderPack(container) {
     if (!packData) return;
     const s = packData.summary || {};
     const cards = [
-        { label: 'Omzet Faktur', val: App.formatIDR(s.omzet_penjualan || 0), cls: 'text-indigo-600 dark:text-indigo-400' },
+        { label: 'Omzet Faktur', val: App.formatIDR(s.omzet_penjualan || 0), cls: 'text-slate-900 dark:text-white' },
         { label: 'Kas Masuk', val: App.formatIDR(s.kas_masuk || 0), cls: 'text-emerald-600 dark:text-emerald-400' },
         { label: 'Beban Operasional', val: App.formatIDR(s.beban_operasional || 0), cls: 'text-rose-600 dark:text-rose-400' },
         { label: 'Surplus Kas Bersih', val: App.formatIDR(s.surplus_kas_operasional || 0), cls: (s.surplus_kas_operasional || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' },
-        { label: 'Piutang Aktif Total', val: App.formatIDR(s.total_piutang_aktif || 0), cls: 'text-amber-600 dark:text-amber-400' }
+        { label: 'Piutang Aktif Total', val: App.formatIDR(s.total_piutang_aktif || 0), cls: (s.total_piutang_aktif || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white' }
     ];
     container.querySelector('#bp-kpi-grid').innerHTML = cards.map((c) => `
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <div class="text-[11px] font-bold uppercase text-slate-400">${c.label}</div>
-            <div class="text-lg font-black font-mono mt-1 ${c.cls}">${c.val}</div>
+        <div class="p-4 sm:p-5">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${c.label}</div>
+            <div class="text-lg sm:text-xl font-black font-mono mt-1.5 ${c.cls}">${c.val}</div>
         </div>
     `).join('');
 

@@ -133,3 +133,218 @@ function runScheduledEmailReminders(bool $dryRun = false): array
         'details' => $details,
     ];
 }
+
+function reminderStageFromDaysLeft(int $daysLeft): ?string
+{
+    if ($daysLeft <= -1 && $daysLeft >= -7) return 'H+1';
+    if ($daysLeft === 0) return 'H0';
+    if ($daysLeft >= 1 && $daysLeft <= 3) return 'H-3';
+    if ($daysLeft >= 4 && $daysLeft <= 7) return 'H-7';
+    return null;
+}
+
+function scanDueReminderCandidates(Database $db): array
+{
+    $candidates = [];
+
+    $invRows = $db->fetchAll(
+        "SELECT i.id, i.client_id, i.nomor_invoice, i.tanggal_jatuh_tempo, i.sisa_tagihan,
+                DATEDIFF(i.tanggal_jatuh_tempo, CURDATE()) AS days_left,
+                c.nama_perusahaan, c.email, c.telepon
+         FROM invoices i
+         JOIN clients c ON i.client_id = c.id
+         WHERE i.status IN ('dikirim', 'sebagian', 'jatuh_tempo')
+           AND i.sisa_tagihan > 0.01
+           AND DATEDIFF(i.tanggal_jatuh_tempo, CURDATE()) BETWEEN -7 AND 7"
+    );
+    foreach ($invRows as $r) {
+        $stage = reminderStageFromDaysLeft((int)$r['days_left']);
+        if (!$stage) continue;
+        $candidates[] = [
+            'entity_type' => 'invoice',
+            'entity_id' => (int)$r['id'],
+            'client_id' => (int)$r['client_id'],
+            'client_name' => (string)$r['nama_perusahaan'],
+            'email' => (string)($r['email'] ?? ''),
+            'telepon' => (string)($r['telepon'] ?? ''),
+            'reminder_stage' => $stage,
+            'target_date' => (string)$r['tanggal_jatuh_tempo'],
+            'days_left' => (int)$r['days_left'],
+            'label' => "Faktur {$r['nomor_invoice']}",
+            'summary' => "Faktur {$r['nomor_invoice']} ({$r['nama_perusahaan']}) sisa Rp " . number_format((float)$r['sisa_tagihan'], 0, ',', '.') . " [{$stage}]",
+            'tautan' => '#/invoices',
+        ];
+    }
+
+    $slaRows = $db->fetchAll(
+        "SELECT m.id, m.client_id, m.nama_aset, m.domain_name, m.tanggal_berakhir, m.ssl_valid_until,
+                DATEDIFF(m.tanggal_berakhir, CURDATE()) AS days_left,
+                DATEDIFF(m.ssl_valid_until, CURDATE()) AS ssl_days_left,
+                c.nama_perusahaan, c.email, c.telepon
+         FROM maintenance_sla m
+         JOIN clients c ON m.client_id = c.id
+         WHERE m.status IN ('aktif', 'segera_kadaluwarsa')
+           AND (
+               DATEDIFF(m.tanggal_berakhir, CURDATE()) BETWEEN -7 AND 7
+               OR (m.ssl_valid_until IS NOT NULL AND DATEDIFF(m.ssl_valid_until, CURDATE()) BETWEEN -7 AND 7)
+           )"
+    );
+    foreach ($slaRows as $r) {
+        $stage = reminderStageFromDaysLeft((int)$r['days_left']);
+        if ($stage) {
+            $candidates[] = [
+                'entity_type' => 'maintenance',
+                'entity_id' => (int)$r['id'],
+                'client_id' => (int)$r['client_id'],
+                'client_name' => (string)$r['nama_perusahaan'],
+                'email' => (string)($r['email'] ?? ''),
+                'telepon' => (string)($r['telepon'] ?? ''),
+                'reminder_stage' => $stage,
+                'target_date' => (string)$r['tanggal_berakhir'],
+                'days_left' => (int)$r['days_left'],
+                'label' => "SLA/Domain {$r['nama_aset']}",
+                'summary' => "Perpanjangan {$r['nama_aset']} ({$r['nama_perusahaan']}) jatuh tempo {$r['tanggal_berakhir']} [{$stage}]",
+                'tautan' => '#/maintenance',
+            ];
+        }
+        if ($r['ssl_valid_until'] !== null && $r['ssl_days_left'] !== null) {
+            $sslStage = reminderStageFromDaysLeft((int)$r['ssl_days_left']);
+            if ($sslStage) {
+                $dom = $r['domain_name'] ?: $r['nama_aset'];
+                $candidates[] = [
+                    'entity_type' => 'ssl',
+                    'entity_id' => (int)$r['id'],
+                    'client_id' => (int)$r['client_id'],
+                    'client_name' => (string)$r['nama_perusahaan'],
+                    'email' => (string)($r['email'] ?? ''),
+                    'telepon' => (string)($r['telepon'] ?? ''),
+                    'reminder_stage' => $sslStage,
+                    'target_date' => (string)$r['ssl_valid_until'],
+                    'days_left' => (int)$r['ssl_days_left'],
+                    'label' => "SSL {$dom}",
+                    'summary' => "Sertifikat SSL {$dom} ({$r['nama_perusahaan']}) berakhir {$r['ssl_valid_until']} [{$sslStage}]",
+                    'tautan' => '#/maintenance',
+                ];
+            }
+        }
+    }
+
+    $ctRows = $db->fetchAll(
+        "SELECT ct.id, ct.client_id, ct.nomor_kontrak, ct.judul_kontrak, ct.tanggal_selesai,
+                DATEDIFF(ct.tanggal_selesai, CURDATE()) AS days_left,
+                c.nama_perusahaan, c.email, c.telepon
+         FROM contracts ct
+         JOIN clients c ON ct.client_id = c.id
+         WHERE ct.status IN ('terkirim', 'ditandatangani')
+           AND ct.tanggal_selesai IS NOT NULL
+           AND DATEDIFF(ct.tanggal_selesai, CURDATE()) BETWEEN -7 AND 7"
+    );
+    foreach ($ctRows as $r) {
+        $stage = reminderStageFromDaysLeft((int)$r['days_left']);
+        if (!$stage) continue;
+        $candidates[] = [
+            'entity_type' => 'contract',
+            'entity_id' => (int)$r['id'],
+            'client_id' => (int)$r['client_id'],
+            'client_name' => (string)$r['nama_perusahaan'],
+            'email' => (string)($r['email'] ?? ''),
+            'telepon' => (string)($r['telepon'] ?? ''),
+            'reminder_stage' => $stage,
+            'target_date' => (string)$r['tanggal_selesai'],
+            'days_left' => (int)$r['days_left'],
+            'label' => "Kontrak {$r['nomor_kontrak']}",
+            'summary' => "Kontrak {$r['nomor_kontrak']} ({$r['nama_perusahaan']}) berakhir {$r['tanggal_selesai']} [{$stage}]",
+            'tautan' => '#/contracts',
+        ];
+    }
+
+    $existingMap = [];
+    try {
+        $logged = $db->fetchAll(
+            "SELECT entity_type, entity_id, reminder_stage, target_date
+             FROM due_reminder_logs
+             WHERE sent_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+        );
+        foreach ($logged as $l) {
+            $k = "{$l['entity_type']}|{$l['entity_id']}|{$l['reminder_stage']}|{$l['target_date']}";
+            $existingMap[$k] = true;
+        }
+    } catch (\Throwable $e) {
+        // Tabel belum tersedia
+    }
+
+    $pending = [];
+    foreach ($candidates as $c) {
+        $k = "{$c['entity_type']}|{$c['entity_id']}|{$c['reminder_stage']}|{$c['target_date']}";
+        if (empty($existingMap[$k])) {
+            $pending[] = $c;
+        }
+    }
+
+    return $pending;
+}
+
+function runScheduledDueReminders(Database $db, ?int $userId = null): array
+{
+    $pending = scanDueReminderCandidates($db);
+    if (empty($pending)) {
+        return ['sent' => 0, 'items' => []];
+    }
+
+    $pdo = $db->getPdo();
+    $stmtLog = $pdo->prepare(
+        "INSERT IGNORE INTO due_reminder_logs
+         (entity_type, entity_id, client_id, reminder_stage, target_date, channel, recipient, summary, sent_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    );
+    $stmtNotif = $pdo->prepare(
+        "INSERT INTO notifications (judul, pesan, tautan, tipe) VALUES (?, ?, ?, ?)"
+    );
+
+    $sentCount = 0;
+    $processed = [];
+    foreach ($pending as $item) {
+        $channel = !empty($item['email']) ? 'email' : 'system';
+        $recipient = $item['email'] ?: ($item['telepon'] ?: $item['client_name']);
+
+        $stmtLog->execute([
+            $item['entity_type'],
+            $item['entity_id'],
+            $item['client_id'],
+            $item['reminder_stage'],
+            $item['target_date'],
+            $channel,
+            mb_substr((string)$recipient, 0, 150),
+            mb_substr((string)$item['summary'], 0, 255),
+            $userId
+        ]);
+
+        if ($stmtLog->rowCount() > 0) {
+            $sentCount++;
+            $tipe = in_array($item['reminder_stage'], ['H0', 'H+1'], true) ? 'warning' : 'info';
+            $stmtNotif->execute([
+                'Pengingat Jatuh Tempo ' . $item['reminder_stage'],
+                $item['summary'],
+                $item['tautan'],
+                $tipe
+            ]);
+            if (!empty($item['email']) && function_exists('sendErpEmail')) {
+                try {
+                    sendErpEmail(
+                        $item['email'],
+                        $item['client_name'],
+                        "Pengingat Jatuh Tempo ({$item['reminder_stage']}): {$item['label']}",
+                        "<p>Halo Tim <b>" . htmlspecialchars($item['client_name']) . "</b>,</p><p>" . htmlspecialchars($item['summary']) . "</p><p>Mohon tindak lanjut sebelum atau pada tanggal <b>" . htmlspecialchars($item['target_date']) . "</b>. Terima kasih.</p>",
+                        $item['entity_type'],
+                        (int)$item['entity_id']
+                    );
+                } catch (\Throwable $e) {
+                    error_log('[reminder_helpers] Email skip: ' . $e->getMessage());
+                }
+            }
+            $processed[] = $item;
+        }
+    }
+
+    return ['sent' => $sentCount, 'items' => $processed];
+}

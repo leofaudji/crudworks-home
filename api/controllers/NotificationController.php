@@ -5,6 +5,33 @@ declare(strict_types=1);
 authCheck();
 $db = Database::getInstance();
 
+if ($method === 'GET' && $id === 'due-reminders') {
+    checkPermission(['invoice.view', 'maintenance.view', 'audit.view']);
+    require_once __DIR__ . '/../config/reminder_helpers.php';
+    $pending = scanDueReminderCandidates($db);
+    $logs = [];
+    try {
+        $logs = $db->fetchAll(
+            "SELECT id, entity_type, entity_id, reminder_stage, target_date, channel, recipient, summary, sent_at
+             FROM due_reminder_logs
+             ORDER BY id DESC
+             LIMIT 30"
+        );
+    } catch (\Throwable $e) {
+    }
+    successResponse(['pending' => $pending, 'recent_logs' => $logs]);
+}
+
+if ($method === 'POST' && $id === 'run-due-reminders') {
+    checkPermission(['invoice.edit', 'maintenance.manage', 'settings.edit']);
+    require_once __DIR__ . '/../config/smtp_helpers.php';
+    require_once __DIR__ . '/../config/reminder_helpers.php';
+    $userId = (int)($_SESSION['user_id'] ?? 0) ?: null;
+    $res = runScheduledDueReminders($db, $userId);
+    logActivity('due_reminders.run', 'due_reminder_logs', 0, null, ['sent' => $res['sent']]);
+    successResponse($res, $res['sent'] > 0 ? "{$res['sent']} pengingat jatuh tempo diproses & dicatat" : 'Tidak ada pengingat baru yang perlu dikirim');
+}
+
 if ($method === 'GET') {
     $limit = max(5, min(50, (int)($params['limit'] ?? 20)));
     $items = $db->fetchAll(

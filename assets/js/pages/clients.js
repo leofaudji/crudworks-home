@@ -338,7 +338,35 @@ export async function init(container) {
         status: { stateKey: 'status', elId: 'client-filter-status' }
     });
 
+    document.getElementById('clients-tbody')?.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, select, input')) return;
+        const tr = e.target.closest('tr[data-row-id]');
+        if (tr) openClientQuickDrawer(tr.dataset.rowId);
+    });
+
     loadClients();
+}
+
+async function openClientQuickDrawer(id) {
+    if (!id) return;
+    App.openDrawer('Memuat Profil Klien…', '<div class="py-10 text-center text-xs text-slate-400">Mengambil profil pelanggan…</div>');
+    const [res, stmtRes, svcRes] = await Promise.all([
+        App.api(`clients/${id}`),
+        App.api(`clients/${id}/statement`, { silent: true }),
+        App.api(`clients/${id}/active-services`, { silent: true })
+    ]);
+    if (!res?.success || !res.data) {
+        App.closeDrawer();
+        return;
+    }
+    const detail = {
+        ...res.data,
+        projects: stmtRes?.success && Array.isArray(stmtRes.data?.projects) ? stmtRes.data.projects : [],
+        total_piutang: stmtRes?.success && stmtRes.data?.summary ? Number(stmtRes.data.summary.sisa_piutang || 0) : Number(res.data.total_piutang || 0),
+        services: svcRes?.success && Array.isArray(svcRes.data) ? svcRes.data : []
+    };
+    const { showClientQuickDrawer } = await import('../core/quick-preview.js');
+    showClientQuickDrawer(detail);
 }
 
 function switchView(view) {
@@ -438,7 +466,7 @@ async function loadClients() {
         const piutangClass = Number(c.total_piutang) > 0 ? 'text-amber-600 font-bold font-mono' : 'text-slate-400 font-mono';
 
         return `
-            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <tr data-row-id="${c.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer">
                 <td class="py-3.5 px-6 align-middle max-w-[240px]">
                     <div class="font-bold text-slate-900 dark:text-white truncate" title="${App.escapeHtml(c.nama_perusahaan)}">${App.escapeHtml(c.nama_perusahaan)}</div>
                     <div class="text-xs font-mono text-primary-600 dark:text-primary-400 whitespace-nowrap">${App.escapeHtml(c.kode_klien)}</div>

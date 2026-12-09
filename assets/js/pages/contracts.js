@@ -155,7 +155,7 @@ function renderContractsTable() {
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                     ${contracts.map((k) => `
-                        <tr data-bulk-id="${k.id}" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
+                        <tr data-bulk-id="${k.id}" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition cursor-pointer">
                             <td class="py-3.5 px-7 align-middle max-w-[260px]">
                                 <div class="font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${App.escapeHtml(k.nomor_kontrak)}</div>
                                 <div class="font-semibold text-slate-700 dark:text-slate-300 mt-0.5 truncate" title="${App.escapeHtml(k.judul_kontrak)}">${App.escapeHtml(k.judul_kontrak)}</div>
@@ -207,6 +207,19 @@ function renderContractsTable() {
     wrap.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openContractModal(btn.dataset.edit)));
     wrap.querySelectorAll('[data-send]').forEach((btn) => btn.addEventListener('click', () => sendContract(btn.dataset.send)));
     wrap.querySelectorAll('[data-del]').forEach((btn) => btn.addEventListener('click', () => deleteContract(btn.dataset.del)));
+    wrap.querySelector('tbody')?.addEventListener('click', async (e) => {
+        if (e.target.closest('button, a, select, input, .bulk-td-check')) return;
+        const tr = e.target.closest('tr[data-bulk-id]');
+        if (!tr) return;
+        const res = await App.api(`contracts/${tr.dataset.bulkId}`);
+        if (!res?.success || !res.data) return;
+        const { showContractQuickDrawer } = await import('../core/quick-preview-ops.js');
+        showContractQuickDrawer(res.data, {
+            onPdf: previewContractPdf,
+            onDetail: viewContractDetail,
+            onEdit: openContractModal
+        });
+    });
 
     App.attachBulkEmail({
         tableEl: wrap.querySelector('table'),

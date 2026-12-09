@@ -174,9 +174,13 @@ async function renderCashflowTaxReport(container, selectedYear = null) {
                         </tbody>
                     </table>
                 </div>
+                <div id="rep-tax-bupot-mount"></div>
             </div>
         </div>
     `;
+    import('../core/tax-bupot.js').then(({ renderTaxBupotSection }) => {
+        renderTaxBupotSection(document.getElementById('rep-tax-bupot-mount'), tahun);
+    });
     document.getElementById('rep-tax-year')?.addEventListener('change', (e) => {
         renderCashflowTaxReport(container, e.target.value);
     });

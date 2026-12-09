@@ -552,58 +552,8 @@ async function openQuotationQuickDrawer(id) {
         App.closeDrawer();
         return;
     }
-    const q = res.data;
-    const items = Array.isArray(q.items) ? q.items : [];
-    const bodyHtml = `
-        <div class="space-y-5 text-xs">
-            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-500">Judul</span>
-                    <span class="font-bold text-slate-900 dark:text-white text-right">${App.escapeHtml(q.judul_penawaran || '-')}</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-500">Klien / Prospek</span>
-                    <span class="font-semibold text-slate-800 dark:text-slate-200 text-right">${App.escapeHtml(q.nama_perusahaan || q.client_nama || q.nama_klien_prospek || '-')}</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-500">Tanggal / Berlaku</span>
-                    <span class="font-mono text-slate-700 dark:text-slate-300">${App.formatDate(q.tanggal_penawaran)}${q.berlaku_sampai ? ` s/d ${App.formatDate(q.berlaku_sampai)}` : ''}</span>
-                </div>
-                <div class="pt-2 border-t border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2">
-                    <span class="text-slate-500">Total Penawaran</span>
-                    <span class="font-mono font-black text-slate-900 dark:text-white">${App.formatIDR(q.total_akhir)}</span>
-                </div>
-            </div>
-            <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Rincian Item (${items.length})</div>
-                <div class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
-                    ${items.length ? items.map(it => {
-                        const qty = Number(it.kuantitas ?? it.qty ?? 0);
-                        const unitPrice = Number(it.harga_satuan ?? 0);
-                        const lineTotal = Number(it.total_harga ?? it.subtotal ?? (qty * unitPrice));
-                        return `
-                        <div class="p-3 flex items-start justify-between gap-3 bg-white dark:bg-slate-900">
-                            <div class="min-w-0">
-                                <div class="font-semibold text-slate-800 dark:text-slate-200">${App.escapeHtml(it.deskripsi || it.nama_item || it.nama_layanan || '-')}</div>
-                                <div class="text-[11px] text-slate-400 font-mono">${qty} ${App.escapeHtml(it.satuan || '')} &times; ${App.formatIDR(unitPrice)}</div>
-                            </div>
-                            <span class="font-mono font-bold text-slate-900 dark:text-white shrink-0">${App.formatIDR(lineTotal)}</span>
-                        </div>
-                        `;
-                    }).join('') : '<div class="p-3 text-slate-400 italic">Tidak ada item.</div>'}
-                </div>
-            </div>
-        </div>
-    `;
-    const footerHtml = `
-        <div class="flex flex-wrap items-center gap-2 w-full">
-            <button type="button" onclick="window.printQuotationPdf(${q.id})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5"><i class="ri-file-pdf-2-line text-rose-500"></i><span>PDF</span></button>
-            <button type="button" onclick="window.sendQuotationEmail(${q.id})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5"><i class="ri-mail-send-line text-indigo-500"></i><span>Email</span></button>
-            <button type="button" onclick="window.sendQuotationWA(${q.id})" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5"><i class="ri-whatsapp-line text-emerald-500"></i><span>WhatsApp</span></button>
-            ${q.status !== 'dikonversi' ? `<button type="button" onclick="App.closeDrawer(); window.editQuotation(${q.id})" class="ml-auto px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5"><i class="ri-edit-line"></i><span>Ubah</span></button>` : ''}
-        </div>
-    `;
-    App.openDrawer(`Penawaran ${App.escapeHtml(q.nomor_penawaran)}`, bodyHtml, footerHtml, App.renderStatusBadge(q.status, 'quotation'));
+    const { showQuotationQuickDrawer } = await import('../core/quick-preview.js');
+    showQuotationQuickDrawer(res.data);
 }
 
 async function loadMasterClients() {

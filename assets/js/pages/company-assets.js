@@ -48,22 +48,22 @@ export async function init(container) {
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="asset-kpi-container">
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs animate-pulse">
-                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
+            <!-- KPI Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden" id="asset-kpi-container">
+                <div class="p-5 animate-pulse">
+                    <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
                     <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
                 </div>
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs animate-pulse">
-                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
+                <div class="p-5 animate-pulse">
+                    <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
                     <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
                 </div>
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs animate-pulse">
-                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
+                <div class="p-5 animate-pulse">
+                    <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
                     <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
                 </div>
-                <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs animate-pulse">
-                    <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
+                <div class="p-5 animate-pulse">
+                    <div class="h-3.5 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mb-3"></div>
                     <div class="h-6 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
                 </div>
             </div>
@@ -463,48 +463,28 @@ function renderKpi() {
     if (!container) return;
 
     container.innerHTML = `
-        <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between">
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Aset Dikelola</p>
-                <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-1 font-mono">${k.total_assets || 0}</h3>
-                <span class="text-[10px] text-slate-400 mt-0.5 inline-block">${k.safe_count || 0} layanan berstatus aman</span>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl flex-shrink-0">
-                <i class="ri-server-line"></i>
-            </div>
+        <div class="p-4 sm:p-5">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Aset Dikelola</p>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1.5 font-mono">${k.total_assets || 0}</h3>
+            <span class="text-[11px] text-slate-400 mt-1 inline-block">${k.safe_count || 0} layanan berstatus aman</span>
         </div>
 
-        <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between">
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estimasi Biaya Bulanan</p>
-                <h3 class="text-lg font-black text-slate-900 dark:text-white mt-1 font-mono">${App.formatRupiah(k.monthly_burn || 0)}</h3>
-                <span class="text-[10px] text-slate-400 mt-0.5 inline-block font-mono">Tahunan: ${App.formatRupiah(k.yearly_burn || 0)}</span>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl flex-shrink-0">
-                <i class="ri-money-dollar-circle-line"></i>
-            </div>
+        <div class="p-4 sm:p-5">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Estimasi Biaya Bulanan</p>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1.5 font-mono">${App.formatRupiah(k.monthly_burn || 0)}</h3>
+            <span class="text-[11px] text-slate-400 mt-1 inline-block font-mono">Tahunan: ${App.formatRupiah(k.yearly_burn || 0)}</span>
         </div>
 
-        <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between">
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-500">Segera Kedaluwarsa (≤30 Hari)</p>
-                <h3 class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 font-mono">${k.soon_count || 0}</h3>
-                <span class="text-[10px] text-slate-400 mt-0.5 inline-block">Memerlukan perhatian perpanjangan</span>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl flex-shrink-0">
-                <i class="ri-time-line"></i>
-            </div>
+        <div class="p-4 sm:p-5">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Segera Kedaluwarsa (&le;30 Hari)</p>
+            <h3 class="text-xl sm:text-2xl font-black ${Number(k.soon_count || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'} mt-1.5 font-mono">${k.soon_count || 0}</h3>
+            <span class="text-[11px] text-slate-400 mt-1 inline-block">Perlu perhatian perpanjangan</span>
         </div>
 
-        <div class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between">
-            <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-rose-500">Kedaluwarsa / Kritis</p>
-                <h3 class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1 font-mono">${k.expired_count || 0}</h3>
-                <span class="text-[10px] text-slate-400 mt-0.5 inline-block">Layanan telah lewat jatuh tempo</span>
-            </div>
-            <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl flex-shrink-0">
-                <i class="ri-alarm-warning-line"></i>
-            </div>
+        <div class="p-4 sm:p-5">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Kedaluwarsa / Kritis</p>
+            <h3 class="text-xl sm:text-2xl font-black ${Number(k.expired_count || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'} mt-1.5 font-mono">${k.expired_count || 0}</h3>
+            <span class="text-[11px] text-slate-400 mt-1 inline-block">Layanan lewat jatuh tempo</span>
         </div>
     `;
 }
@@ -561,7 +541,7 @@ function renderTable() {
             : `${a.mata_uang} ${parseFloat(a.biaya).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
 
         return `
-            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <tr data-row-id="${a.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer">
                 <!-- Aset & Provider -->
                 <td class="py-3.5 px-6 align-middle max-w-[240px]">
                     <div class="flex items-start gap-3">
@@ -643,6 +623,20 @@ function renderTable() {
             </tr>
         `;
     }).join('');
+
+    const assetTbody = document.getElementById('asset-tbody');
+    if (assetTbody && !assetTbody.dataset.qpBound) {
+        assetTbody.dataset.qpBound = '1';
+        assetTbody.addEventListener('click', async (e) => {
+            if (e.target.closest('button, a, input, select')) return;
+            const tr = e.target.closest('tr[data-row-id]');
+            if (!tr) return;
+            const res = await App.api(`company-assets/${tr.dataset.rowId}`);
+            if (!res?.success || !res.data) return;
+            const { showCompanyAssetQuickDrawer } = await import('../core/quick-preview-ops.js');
+            showCompanyAssetQuickDrawer(res.data);
+        });
+    }
 }
 
 /**

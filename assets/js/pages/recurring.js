@@ -232,7 +232,7 @@ async function loadRecurring() {
     }
 
     tbody.innerHTML = list.map(r => `
-        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+        <tr data-row-id="${r.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer">
             <td class="py-3.5 px-6 align-middle max-w-[240px]">
                 <div class="font-bold text-slate-900 dark:text-white truncate" title="${App.escapeHtml(r.judul)}">${App.escapeHtml(r.judul)}</div>
                 ${r.nama_project ? `<div class="text-xs text-slate-400 truncate" title="${App.escapeHtml(r.nama_project)}"><i class="ri-git-branch-line"></i> ${App.escapeHtml(r.nama_project)}</div>` : ''}
@@ -263,6 +263,19 @@ async function loadRecurring() {
             </td>
         </tr>
     `).join('');
+
+    if (!tbody.dataset.qpBound) {
+        tbody.dataset.qpBound = '1';
+        tbody.addEventListener('click', async (e) => {
+            if (e.target.closest('button, a, input, select')) return;
+            const tr = e.target.closest('tr[data-row-id]');
+            if (!tr) return;
+            const res = await App.api(`recurring/${tr.dataset.rowId}`);
+            if (!res?.success || !res.data) return;
+            const { showRecurringQuickDrawer } = await import('../core/quick-preview-ops.js');
+            showRecurringQuickDrawer(res.data);
+        });
+    }
 
     App.renderPagination(paginationEl, pagination, (p) => { state.page = p; loadRecurring(); }, 'template');
 }

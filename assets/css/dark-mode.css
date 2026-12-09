@@ -845,13 +845,15 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 /* Topbar Action Badges: Opaque, crisp ring cutout so icon underneath never bleeds through */
 #topbar-daily-brief-btn,
 #topbar-notif-btn,
-#topbar-notif-wrapper {
+#topbar-notif-wrapper,
+#taskbar-tray-bell {
     position: relative !important;
     overflow: visible !important;
 }
 
 #topbar-daily-brief-badge,
-#topbar-notif-badge {
+#topbar-notif-badge,
+#taskbar-tray-bell-badge {
     position: absolute;
     top: -2px;
     right: -2px;
@@ -879,9 +881,18 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     border: 2px solid #ffffff !important;
 }
 
-#topbar-notif-badge {
+#topbar-notif-badge,
+#taskbar-tray-bell-badge {
     background-color: #e11d48 !important;
     border: 2px solid #ffffff !important;
+}
+
+#taskbar-tray-bell-badge {
+    top: 0;
+    right: 0;
+    min-width: 17px;
+    height: 17px;
+    font-size: 9px;
 }
 
 .dark #topbar-daily-brief-badge {
@@ -889,13 +900,15 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     border: 2px solid #0f172a !important;
 }
 
-.dark #topbar-notif-badge {
+.dark #topbar-notif-badge,
+.dark #taskbar-tray-bell-badge {
     background-color: #e11d48 !important;
     border: 2px solid #0f172a !important;
 }
 
 #topbar-daily-brief-badge.hidden,
-#topbar-notif-badge.hidden {
+#topbar-notif-badge.hidden,
+#taskbar-tray-bell-badge.hidden {
     display: none !important;
 }
 

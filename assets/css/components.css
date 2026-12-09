@@ -327,7 +327,7 @@ button.bg-slate-50 .ripple-wave {
 
 .cdp-popover {
     position: fixed;
-    z-index: 210;
+    z-index: 10050;
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 1rem;

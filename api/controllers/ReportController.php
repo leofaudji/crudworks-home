@@ -5,6 +5,37 @@ authCheck();
 checkPermission('report.view');
 $db = Database::getInstance();
 
+if ($method === 'POST' && $id === 'tax-bupot-update') {
+    checkPermission(['invoice.edit', 'accounting.manage']);
+    $invoiceId = (int)($params['invoice_id'] ?? 0);
+    if ($invoiceId <= 0) errorResponse('ID Faktur tidak valid', 422);
+
+    $status = validateEnum($params['pph23_bupot_status'] ?? 'tidak_ada', ['tidak_ada', 'menunggu', 'diterima'], 'Status bukti potong');
+    $nomor = trim((string)($params['pph23_bupot_nomor'] ?? ''));
+    $tanggal = trim((string)($params['pph23_bupot_tanggal'] ?? ''));
+    if ($tanggal !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+        errorResponse('Format tanggal bukti potong tidak valid (YYYY-MM-DD)', 422);
+    }
+    $nominal = round(max(0.0, (float)($params['pph23_nominal'] ?? 0)), 2);
+
+    $inv = $db->fetch("SELECT id, nomor_invoice FROM invoices WHERE id = ?", [$invoiceId]);
+    if (!$inv) errorResponse('Faktur tidak ditemukan', 404);
+
+    $db->execute(
+        "UPDATE invoices
+         SET pph23_nominal = ?, pph23_bupot_status = ?, pph23_bupot_nomor = ?, pph23_bupot_tanggal = ?
+         WHERE id = ?",
+        [$nominal, $status, $nomor !== '' ? $nomor : null, $tanggal !== '' ? $tanggal : null, $invoiceId]
+    );
+    logActivity('invoice.tax_bupot', 'invoices', $invoiceId, null, [
+        'nomor_invoice' => $inv['nomor_invoice'],
+        'pph23_bupot_status' => $status,
+        'pph23_bupot_nomor' => $nomor
+    ]);
+    clearCache(['report', 'invoices']);
+    successResponse(['invoice_id' => $invoiceId], "Status bukti potong PPh 23 faktur {$inv['nomor_invoice']} diperbarui");
+}
+
 $reportRespond = initReportCache('report', (string)$id, $params, ['start_date', 'end_date', 'tahun', 'client_id', 'month']);
 
 switch ($id) {
@@ -620,6 +651,29 @@ switch ($id) {
             'projects' => $projectRows,
             'sla_issues' => $slaIssues,
         ]);
+        break;
+
+    case 'tax-bupot-list':
+        $tahun = (int)($params['tahun'] ?? date('Y'));
+        if ($tahun < 2000 || $tahun > 2100) $tahun = (int)date('Y');
+        $rows = $db->fetchAll(
+            "SELECT i.id, i.nomor_invoice, i.tanggal_invoice, c.nama_perusahaan,
+                    GREATEST(i.subtotal - i.diskon_nilai, 0) AS dpp,
+                    i.pajak_nominal AS ppn_nominal,
+                    i.total_tagihan,
+                    i.pph23_nominal,
+                    i.pph23_bupot_status,
+                    i.pph23_bupot_nomor,
+                    i.pph23_bupot_tanggal
+             FROM invoices i
+             JOIN clients c ON i.client_id = c.id
+             WHERE YEAR(i.tanggal_invoice) = ?
+               AND i.status NOT IN ('draft', 'batal')
+             ORDER BY i.tanggal_invoice DESC, i.id DESC
+             LIMIT 250",
+            [$tahun]
+        );
+        $reportRespond(['tahun' => $tahun, 'rows' => $rows]);
         break;
 
     default:

@@ -71,31 +71,31 @@ export async function init(container) {
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[10px] font-bold uppercase text-amber-600">Terbuka</div>
-                    <div id="kpi-tkt-open" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0</div>
+            <!-- KPI Metric Strip -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800 overflow-hidden">
+                <div class="px-5 py-4">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Terbuka</div>
+                    <div id="kpi-tkt-open" class="text-xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1 tabular-nums">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[10px] font-bold uppercase text-indigo-600">Diproses</div>
-                    <div id="kpi-tkt-prog" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0</div>
+                <div class="px-5 py-4">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Diproses</div>
+                    <div id="kpi-tkt-prog" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1 tabular-nums">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[10px] font-bold uppercase text-rose-600">Menunggu Klien</div>
-                    <div id="kpi-tkt-wait" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0</div>
+                <div class="px-5 py-4">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menunggu Klien</div>
+                    <div id="kpi-tkt-wait" class="text-xl font-black font-mono text-rose-600 dark:text-rose-400 mt-1 tabular-nums">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[10px] font-bold uppercase text-emerald-600">Selesai</div>
-                    <div id="kpi-tkt-done" class="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">0</div>
+                <div class="px-5 py-4">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Selesai</div>
+                    <div id="kpi-tkt-done" class="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[10px] font-bold uppercase text-amber-600">Tiket Berbayar</div>
-                    <div id="kpi-tkt-bill" class="text-2xl font-black font-mono text-amber-600 mt-1">0</div>
+                <div class="px-5 py-4">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tiket Berbayar</div>
+                    <div id="kpi-tkt-bill" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1 tabular-nums">0</div>
                 </div>
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-                    <div class="text-[10px] font-bold uppercase text-primary-600">Waktu Support</div>
-                    <div id="kpi-tkt-mins" class="text-2xl font-black font-mono text-primary-600 mt-1">0m</div>
+                <div class="px-5 py-4">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Waktu Support</div>
+                    <div id="kpi-tkt-mins" class="text-xl font-black font-mono text-slate-900 dark:text-white mt-1 tabular-nums">0m</div>
                 </div>
             </div>
 
@@ -535,12 +535,24 @@ window.openAdminTicketModal = async (id, activeTab = 'thread') => {
                     <button type="button" onclick="window.convertTicketToTask(${t.id}, ${t.client_id}, ${t.project_id || 'null'}, '${App.escapeHtml(t.nomor_tiket)}', '${App.escapeHtml(t.judul)}')" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Buat Tugas di Papan Kanban Proyek">
                         <i class="ri-kanban-view"></i><span>+ Kanban</span>
                     </button>
-                    <button type="button" onclick="window.convertTicketToQuotation(${t.id}, '${App.escapeHtml(t.nomor_tiket)}', '${App.escapeHtml(t.judul)}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Buat Surat Penawaran Harga (SPH)">
-                        <i class="ri-file-paper-2-line"></i><span>+ SPH</span>
-                    </button>
-                    <button type="button" onclick="window.convertTicketToInvoice(${t.id}, '${App.escapeHtml(t.nomor_tiket)}', '${App.escapeHtml(t.judul)}')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Terbitkan Faktur Tagihan Tambahan">
-                        <i class="ri-file-add-line"></i><span>+ Faktur</span>
-                    </button>
+                    ${t.quotation_id ? `
+                        <button type="button" onclick="window.previewLinkedTicketDoc('quotation', ${Number(t.quotation_id)})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Lihat Surat Penawaran">
+                            <i class="ri-file-paper-2-line"></i><span>${App.escapeHtml(t.nomor_penawaran || 'SPH')}</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="window.convertTicketToQuotation(${t.id}, '${App.escapeHtml(t.nomor_tiket)}', '${App.escapeHtml(t.judul)}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Buat Surat Penawaran Harga (SPH)">
+                            <i class="ri-file-paper-2-line"></i><span>+ SPH</span>
+                        </button>
+                    `}
+                    ${t.invoice_id ? `
+                        <button type="button" onclick="window.previewLinkedTicketDoc('invoice', ${Number(t.invoice_id)})" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Sudah Ditagih — Lihat Faktur">
+                            <i class="ri-check-double-line"></i><span>${App.escapeHtml(t.nomor_invoice || 'Faktur')}</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="window.convertTicketToInvoice(${t.id}, '${App.escapeHtml(t.nomor_tiket)}', '${App.escapeHtml(t.judul)}')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Terbitkan Faktur Tagihan Tambahan">
+                            <i class="ri-file-add-line"></i><span>+ Faktur</span>
+                        </button>
+                    `}
                     <button type="button" onclick="window.sendTicketWA('${App.escapeHtml(t.nomor_tiket)}', '${App.escapeHtml(t.judul)}', '${App.escapeHtml(t.client_nama)}', '${App.escapeHtml(t.client_telepon || '')}', '${App.escapeHtml(t.status)}')" class="px-2.5 py-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition" title="Kirim Update via WhatsApp">
                         <i class="ri-whatsapp-line"></i>
                     </button>
@@ -745,141 +757,34 @@ window.openAdminTicketModal = async (id, activeTab = 'thread') => {
     };
 };
 
+window.previewLinkedTicketDoc = async (type, docId) => {
+    const ep = type === 'quotation' ? `quotations/${docId}` : `invoices/${docId}`;
+    const res = await App.api(ep);
+    if (!res?.success || !res.data) return;
+    const qp = await import('../core/quick-preview.js');
+    if (type === 'quotation') qp.showQuotationQuickDrawer(res.data);
+    else qp.showInvoiceQuickDrawer(res.data);
+};
+
 window.convertTicketToTask = async (ticketId, clientId, defaultProjectId, nomorTiket, judul) => {
-    const pRes = await App.api('projects?all=1');
-    const allProjs = pRes?.data || [];
-    const clientProjs = allProjs.filter((p) => Number(p.client_id) === Number(clientId));
-    const list = clientProjs.length > 0 ? clientProjs : allProjs;
-
-    if (list.length === 0) {
-        App.toast('Belum ada proyek terdaftar untuk membuat tugas Kanban', 'warning');
-        return;
-    }
-
-    const { value: formVal } = await Swal.fire({
-        title: `Masukkan ke Kanban`,
-        html: `
-            <div class="text-left space-y-3 text-xs">
-                <div class="p-2.5 bg-slate-100 rounded-xl font-medium text-slate-700">[${App.escapeHtml(nomorTiket)}] ${App.escapeHtml(judul)}</div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Proyek Target *</label>
-                    <select id="swal-tkt-proj" class="w-full px-3 py-2 border rounded-xl text-xs">
-                        ${list.map((p) => `<option value="${p.id}" ${Number(defaultProjectId) === Number(p.id) ? 'selected' : ''}>${App.escapeHtml(p.nama_project)} (${App.escapeHtml(p.kode_project)})</option>`).join('')}
-                    </select>
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Estimasi Jam Kerja</label>
-                    <input id="swal-tkt-jam" type="number" min="0.5" step="0.5" value="2" class="w-full px-3 py-2 border rounded-xl font-mono text-xs">
-                </div>
-            </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Buat Tugas Kanban',
-        cancelButtonText: 'Batal',
-        preConfirm: () => ({
-            project_id: document.getElementById('swal-tkt-proj').value,
-            estimasi_jam: document.getElementById('swal-tkt-jam').value || 2
-        })
-    });
-
-    if (!formVal) return;
-    const res = await App.api(`tickets/${ticketId}/convert-task`, { method: 'POST', body: formVal });
-    if (res && res.success) {
-        App.toast(res.message, 'success');
-        loadTickets();
-        App.loadNotifications?.(true);
-    }
+    const { runConvertTicketToTask } = await import('../core/ticket-conversions.js');
+    return runConvertTicketToTask(ticketId, clientId, defaultProjectId, nomorTiket, judul, () => loadTickets());
 };
 
 window.convertTicketToQuotation = async (ticketId, nomorTiket, judul) => {
-    const { value: formVal } = await Swal.fire({
-        title: 'Buat Surat Penawaran (SPH)',
-        html: `
-            <div class="text-left space-y-3 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Deskripsi Item Penawaran *</label>
-                    <input id="swal-sph-desc" type="text" value="[${App.escapeHtml(nomorTiket)}] Penyesuaian / Fitur: ${App.escapeHtml(judul)}" class="w-full px-3 py-2 border rounded-xl text-xs">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">Estimasi Nilai (IDR) *</label>
-                        <input id="swal-sph-nom" type="number" min="1000" step="1000" placeholder="750000" class="w-full px-3 py-2 border rounded-xl font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">Berlaku (Hari)</label>
-                        <input id="swal-sph-due" type="number" min="1" value="14" class="w-full px-3 py-2 border rounded-xl font-mono text-xs">
-                    </div>
-                </div>
-            </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Buat Draft SPH',
-        cancelButtonText: 'Batal',
-        preConfirm: () => {
-            const deskripsi = document.getElementById('swal-sph-desc').value.trim();
-            const nominal = parseFloat(document.getElementById('swal-sph-nom').value);
-            const berlaku_hari = parseInt(document.getElementById('swal-sph-due').value, 10) || 14;
-            if (!deskripsi || !nominal || nominal <= 0) {
-                Swal.showValidationMessage('Deskripsi dan estimasi nilai > 0 wajib diisi');
-                return false;
-            }
-            return { deskripsi, nominal, berlaku_hari };
-        }
-    });
-
-    if (!formVal) return;
-    const res = await App.api(`tickets/${ticketId}/convert-quotation`, { method: 'POST', body: formVal });
-    if (res && res.success) {
-        App.toast(res.message, 'success');
-        window.openAdminTicketModal(ticketId, 'logs');
+    const { runConvertTicketToQuotation } = await import('../core/ticket-conversions.js');
+    return runConvertTicketToQuotation(ticketId, nomorTiket, judul, (tab) => {
+        window.openAdminTicketModal(ticketId, tab);
         loadTickets();
-    }
+    });
 };
 
 window.convertTicketToInvoice = async (ticketId, nomorTiket, judul) => {
-    const { value: formVal } = await Swal.fire({
-        title: 'Terbitkan Faktur Tambahan',
-        html: `
-            <div class="text-left space-y-3 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Deskripsi Item Tagihan *</label>
-                    <input id="swal-inv-desc" type="text" value="[${App.escapeHtml(nomorTiket)}] Fitur Tambahan: ${App.escapeHtml(judul)}" class="w-full px-3 py-2 border rounded-xl text-xs">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">Nominal (IDR) *</label>
-                        <input id="swal-inv-nom" type="number" min="1000" step="1000" placeholder="500000" class="w-full px-3 py-2 border rounded-xl font-mono text-xs">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">Jatuh Tempo (Hari)</label>
-                        <input id="swal-inv-due" type="number" min="1" value="14" class="w-full px-3 py-2 border rounded-xl font-mono text-xs">
-                    </div>
-                </div>
-            </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Terbitkan Faktur',
-        cancelButtonText: 'Batal',
-        preConfirm: () => {
-            const deskripsi = document.getElementById('swal-inv-desc').value.trim();
-            const nominal = parseFloat(document.getElementById('swal-inv-nom').value);
-            const jatuh_tempo_hari = parseInt(document.getElementById('swal-inv-due').value, 10) || 14;
-            if (!deskripsi || !nominal || nominal <= 0) {
-                Swal.showValidationMessage('Deskripsi dan nominal > 0 wajib diisi');
-                return false;
-            }
-            return { deskripsi, nominal, jatuh_tempo_hari };
-        }
-    });
-
-    if (!formVal) return;
-    const res = await App.api(`tickets/${ticketId}/convert-invoice`, { method: 'POST', body: formVal });
-    if (res && res.success) {
-        App.toast(res.message, 'success');
-        window.openAdminTicketModal(ticketId, 'logs');
+    const { runConvertTicketToInvoice } = await import('../core/ticket-conversions.js');
+    return runConvertTicketToInvoice(ticketId, nomorTiket, judul, (tab) => {
+        window.openAdminTicketModal(ticketId, tab);
         loadTickets();
-        App.loadNotifications?.(true);
-    }
+    });
 };
 
 window.sendTicketWA = (nomorTiket, judul, clientNama, telepon, status) => {

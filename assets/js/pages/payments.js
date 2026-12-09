@@ -336,8 +336,27 @@ function renderHistoryTab(container) {
         }, 300);
     });
 
+    document.getElementById('payments-tbody')?.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, select, input, .bulk-td-check')) return;
+        const tr = e.target.closest('tr[data-bulk-id]');
+        if (!tr) return;
+        openPaymentQuickDrawer(tr.dataset.bulkId);
+    });
+
     App.restoreStateFromUrl(state, { q: { stateKey: 'search', elId: 'payment-search' } });
     loadPayments();
+}
+
+async function openPaymentQuickDrawer(id) {
+    if (!id) return;
+    App.openDrawer('Memuat Detail Pembayaran…', '<div class="py-10 text-center text-xs text-slate-400">Mengambil rincian pembayaran…</div>');
+    const res = await App.api(`payments/${id}`);
+    if (!res?.success || !res.data) {
+        App.closeDrawer();
+        return;
+    }
+    const { showPaymentQuickDrawer } = await import('../core/quick-preview.js');
+    showPaymentQuickDrawer(res.data);
 }
 
 async function renderVerificationsTab(container) {
@@ -607,7 +626,7 @@ async function loadPayments() {
     }
 
     tbody.innerHTML = payments.map(p => `
-        <tr data-bulk-id="${p.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+        <tr data-bulk-id="${p.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition cursor-pointer">
             <td class="py-4 px-6 font-mono font-bold text-slate-900 dark:text-white">
                 ${p.nomor_pembayaran}
             </td>

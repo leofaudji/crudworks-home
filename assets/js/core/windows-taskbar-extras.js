@@ -358,12 +358,12 @@ export function ensureTaskbarTrayBell() {
         const bellBtn = document.createElement('button');
         bellBtn.type = 'button';
         bellBtn.id = 'taskbar-tray-bell';
-        bellBtn.className = 'relative p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition inline-flex items-center justify-center';
+        bellBtn.className = 'relative overflow-visible p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition inline-flex items-center justify-center';
         bellBtn.title = 'Notifikasi & Pengingat';
         bellBtn.setAttribute('aria-label', 'Notifikasi dan Pengingat');
         bellBtn.innerHTML = `
             <i class="ri-notification-3-line text-base"></i>
-            <span id="taskbar-tray-bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold items-center justify-center leading-none">0</span>
+            <span id="taskbar-tray-bell-badge" class="hidden absolute top-0 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold items-center justify-center leading-none">0</span>
         `;
         bellBtn.addEventListener('click', (e) => {
             e.stopPropagation();

@@ -140,6 +140,74 @@ if ($id === 'mutations') {
             );
             successResponse(['id' => $mutId], 'Status rekonsiliasi mutasi diperbarui');
         }
+
+        // Terbitkan Payment otomatis dari mutasi kredit yang cocok dengan Invoice
+        if ($action === 'create-payment') {
+            checkPermission(['payment.create', 'bank.manage', 'settings.edit']);
+            $mutId = (int)($params['mutation_id'] ?? 0);
+            if ($mutId <= 0) errorResponse('ID mutasi tidak valid', 422);
+
+            $mut = $db->fetch("SELECT * FROM bank_mutations WHERE id = ?", [$mutId]);
+            if (!$mut) errorResponse('Data mutasi tidak ditemukan', 404);
+            if ($mut['tipe'] !== 'kredit' || $mut['matched_type'] !== 'invoice' || empty($mut['matched_id'])) {
+                errorResponse('Mutasi harus bertipe kredit dan sudah dicocokkan dengan Faktur', 422);
+            }
+
+            $invId = (int)$mut['matched_id'];
+            $inv = $db->fetch("SELECT * FROM invoices WHERE id = ?", [$invId]);
+            if (!$inv) errorResponse('Faktur terkait tidak ditemukan', 404);
+            if ((float)$inv['sisa_tagihan'] <= 0.01 || $inv['status'] === 'lunas') {
+                errorResponse('Faktur ini sudah berstatus lunas', 409);
+            }
+
+            $payAmount = round(min((float)$mut['nominal'], (float)$inv['sisa_tagihan']), 2);
+            if ($payAmount <= 0) errorResponse('Nominal pembayaran tidak valid', 422);
+
+            $nomorPay = generatePaymentNo();
+            $userId = (int)($_SESSION['user_id'] ?? 1);
+            $newDibayar = round((float)$inv['total_dibayar'] + $payAmount, 2);
+            $newSisa = round(max(0.0, (float)$inv['total_tagihan'] - $newDibayar), 2);
+            $newInvStatus = $newSisa <= 0.01 ? 'lunas' : 'sebagian';
+
+            $pdo = $db->getPdo();
+            $pdo->beginTransaction();
+            try {
+                $pdo->prepare(
+                    "INSERT INTO payments (nomor_pembayaran, invoice_id, payment_method_id, tanggal_bayar, jumlah_bayar, referensi_transaksi, catatan, created_by)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                )->execute([
+                    $nomorPay,
+                    $invId,
+                    (int)$mut['payment_method_id'],
+                    $mut['tanggal_transaksi'],
+                    $payAmount,
+                    $mut['referensi'] ?: ('MUTASI-' . $mutId),
+                    'Dicatat otomatis dari rekonsiliasi mutasi bank: ' . mb_substr((string)$mut['deskripsi'], 0, 180),
+                    $userId
+                ]);
+                $payId = (int)$pdo->lastInsertId();
+
+                $pdo->prepare("UPDATE invoices SET total_dibayar = ?, sisa_tagihan = ?, status = ? WHERE id = ?")
+                    ->execute([$newDibayar, $newSisa, $newInvStatus, $invId]);
+
+                $pdo->prepare("UPDATE bank_mutations SET status = 'matched', matched_type = 'payment', matched_id = ? WHERE id = ?")
+                    ->execute([$payId, $mutId]);
+
+                $pdo->commit();
+            } catch (\Throwable $e) {
+                $pdo->rollBack();
+                error_log('[BankAccountController.php create-payment] ' . $e->getMessage());
+                errorResponse('Gagal mencatat pembayaran dari mutasi bank.', 500);
+            }
+
+            logActivity('mutation_create_payment', 'payments', $payId, null, [
+                'mutation_id' => $mutId,
+                'invoice_id' => $invId,
+                'jumlah_bayar' => $payAmount
+            ]);
+            clearCache(['invoices', 'payments', 'dashboard', 'bank_accounts']);
+            successResponse(['payment_id' => $payId, 'nomor_pembayaran' => $nomorPay], "Pembayaran {$nomorPay} berhasil dicatat dan faktur {$inv['nomor_invoice']} diperbarui");
+        }
     }
 
     errorResponse('Aksi mutasi bank tidak valid', 400);
